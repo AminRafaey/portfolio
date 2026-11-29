@@ -23,7 +23,7 @@ export class ProviderError extends Error {
 const MAX_OUTPUT_TOKENS = 2500;
 
 export function configuredProviders(): ProviderName[] {
-  const order = (process.env.AI_PROVIDERS || "gemini,anthropic,openai")
+  const order = (process.env.AI_PROVIDERS || "openai,gemini,anthropic")
     .split(",")
     .map((p) => p.trim().toLowerCase())
     .filter((p): p is ProviderName => p === "gemini" || p === "anthropic" || p === "openai");
@@ -63,7 +63,7 @@ export async function callProvider(
         {
           baseUrl: process.env.OPENAI_BASE_URL || "https://api.openai.com/v1",
           key: process.env.OPENAI_API_KEY ?? "",
-          model: process.env.OPENAI_MODEL || "gpt-5-mini",
+          model: process.env.OPENAI_MODEL || "gpt-6.1-terra",
           tokenParam: "max_completion_tokens",
         },
         system,

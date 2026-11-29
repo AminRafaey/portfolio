@@ -30,18 +30,20 @@ npm test        # grounding and input checks
 npm run build   # production build
 ```
 
-## A free AI key
+## AI keys
 
-1. Open Google AI Studio (aistudio.google.com) and create an API key.
-2. Put it in `GEMINI_API_KEY`. Keep it out of the code and out of chat; it only goes in `.env.local` and your hosting settings.
+The site tries providers in the order set by `AI_PROVIDERS` (default `openai,gemini,anthropic`) and skips any without a key.
 
-On Gemini's free tier, Google may use prompts to improve its products, which is why the page asks visitors to leave out anything confidential. To switch to Claude or OpenAI later, add that key and change `AI_PROVIDERS`, for example `anthropic,gemini`. `OPENAI_BASE_URL` also accepts any OpenAI-compatible provider.
+1. **OpenAI, the main one.** In the OpenAI platform, create a project just for this site, give it a hard monthly spend limit, and create an API key inside it. Put the key in `OPENAI_API_KEY`. API prompts aren't used for training by default. The default model is `gpt-6.1-terra`; change it with `OPENAI_MODEL`.
+2. **Gemini, the backup (optional).** Create a free key in Google AI Studio and put it in `GEMINI_API_KEY`. On the free tier, Google may use prompts to improve its products, which is one reason the page asks visitors to leave out anything confidential.
+
+Keys only go in `.env.local` and your hosting settings, never in the code or a chat. `OPENAI_BASE_URL` also accepts any OpenAI-compatible provider.
 
 ## Put it online with Vercel
 
 1. Push this repo to GitHub.
 2. In Vercel, add a new project and import this repo. It detects Next.js on its own.
-3. Add the environment variables from `.env.example` that you use. At least `GEMINI_API_KEY`.
+3. Add the environment variables from `.env.example` that you use. At least `OPENAI_API_KEY`.
 4. Deploy, then add your domain in the project's domain settings when you have one.
 
 For limits that hold across server instances, add a free Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Also set a monthly spending limit with your AI provider.
