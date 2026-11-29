@@ -1,0 +1,79 @@
+# Amin Rafaey, Applied AI Engineer
+
+A portfolio that works like a work order. Visitors write what their team still does by hand, or paste a job post. An agent answers with where I'd start, what I'd rule out, and the closest job I've already closed. Every line it writes has to point to a verified fact about my work, and the page shows how it decided.
+
+## How it works
+
+| File | What it holds |
+| --- | --- |
+| `src/content/facts.ts` | Everything I've confirmed about my work. The agent can only claim what's here. |
+| `src/content/workOrders.ts` | Closed work orders: work that's done and can be proven. |
+| `src/content/openWorkOrders.ts` | Open work orders: skills I'm building in public. Never claimed as experience. |
+| `src/content/companies/index.ts` | One pre-filled page per company, at `/for/<slug>`. Never indexed by search engines. |
+| `src/lib/agent.ts` | Tries each AI provider in order, falls back to the next one if it fails, then to a prepared answer. |
+| `src/lib/grounding.ts` | The honesty check. Lines that cite no verified fact are removed. With too few lines left, the visitor is offered a video reply instead. |
+| `src/lib/limits.ts` | Rate limits per visitor and a daily token budget for the whole site. |
+| `evals/` | The test set and the grader. The latest published run shows at `/evals`. |
+
+## Run it on your computer
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open http://localhost:3000. Without an AI key, the example problem in the box gets a prepared answer and anything else gets the video reply offer, so you can click through the whole flow.
+
+```bash
+npm test        # grounding and input checks
+npm run build   # production build
+```
+
+## A free AI key
+
+1. Open Google AI Studio (aistudio.google.com) and create an API key.
+2. Put it in `GEMINI_API_KEY`. Keep it out of the code and out of chat; it only goes in `.env.local` and your hosting settings.
+
+On Gemini's free tier, Google may use prompts to improve its products, which is why the page asks visitors to leave out anything confidential. To switch to Claude or OpenAI later, add that key and change `AI_PROVIDERS`, for example `anthropic,gemini`. `OPENAI_BASE_URL` also accepts any OpenAI-compatible provider.
+
+## Put it online with Vercel
+
+1. Push this repo to GitHub.
+2. In Vercel, add a new project and import this repo. It detects Next.js on its own.
+3. Add the environment variables from `.env.example` that you use. At least `GEMINI_API_KEY`.
+4. Deploy, then add your domain in the project's domain settings when you have one.
+
+For limits that hold across server instances, add a free Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Also set a monthly spending limit with your AI provider.
+
+## Video replies
+
+"Get a 2-minute video reply" sends JSON to `LEAD_WEBHOOK_URL`:
+
+```json
+{ "type": "video_reply_request", "workOrder": "4821", "email": "...", "name": "...", "problem": "...", "receivedAt": "..." }
+```
+
+Point it at an n8n, Make or Zapier webhook, or an Airtable automation, that emails you and logs the request. Until it's set, the form tells visitors to email you instead.
+
+## Evals
+
+```bash
+pip install -r evals/requirements.txt
+EVALS_TOKEN=your-token python evals/run_evals.py --base-url https://your-site.com --publish
+```
+
+`--publish` writes `evals/results/latest.json`. Commit it and `/evals` shows the run. Set the same `EVALS_TOKEN` on the site so a full run isn't rate limited.
+
+In GitHub, add `GEMINI_API_KEY` and `EVALS_TOKEN` as repository secrets and every push runs the test set (`.github/workflows/ci.yml`). When the agent gets something wrong on the live site, add it to `evals/cases.yaml` as a new case.
+
+## Before sharing the site
+
+- [ ] Desk hours in `src/content/profile.ts`
+- [ ] Aladdin's result numbers and a quote from the sales team in `src/content/workOrders.ts`
+- [ ] Testimonials for Voxento and Meetovo
+- [ ] Proof links: an Aladdin walkthrough video and eval results
+- [ ] Booking link in `NEXT_PUBLIC_BOOKING_URL`
+- [ ] Video reply webhook in `LEAD_WEBHOOK_URL`
+- [ ] Replace the example company page with a real one
+- [ ] Run the evals and publish the results

@@ -1,0 +1,79 @@
+export type Proof = { label: string; url: string };
+
+/** Something Amin has confirmed. The agent may only claim what is in a fact. */
+export type Fact = {
+  id: string;
+  /** Short name shown next to a line that cites this fact, e.g. "Aladdin's human review step". */
+  label: string;
+  /** The full claim, written as Amin would say it. */
+  text: string;
+  /** The closed work order this fact belongs to, if any. */
+  workOrder?: string;
+  /** Public proof. Leave empty until a link exists. */
+  proof?: Proof[];
+};
+
+/** A line on the page that must point to at least one fact. */
+export type Cited = { text: string; facts: string[] };
+
+export type WorkOrder = {
+  id: string;
+  title: string;
+  org: string;
+  stamp: string;
+  /** Featured work orders get the full form. Others show as one line. */
+  featured: boolean;
+  /** One line for the compact list and for the agent's context. */
+  summary: string;
+  /** Short text for the button under the question, for featured work orders. */
+  chip?: string;
+  problem?: Cited;
+  diagnosis?: Cited;
+  ruledOut?: { approach: string; reason: string; facts: string[] }[];
+  built?: Cited[];
+  result?: Cited;
+  signedOff?: { quote: string; name: string; role: string };
+  link?: Proof;
+};
+
+/** A senior skill Amin is building in public. It closes when its proof is live. */
+export type OpenWorkOrder = {
+  id: string;
+  skill: string;
+  plan: string;
+  status: "open" | "closed";
+  proof?: Proof[];
+};
+
+export type AnswerKind = "problem" | "job_post" | "off_topic";
+
+/** What the agent returns, after grounding. */
+export type AgentAnswer = {
+  kind: AnswerKind;
+  restated: string;
+  steps: { text: string; fact_ids: string[] }[];
+  ruled_out: { approach: string; reason: string; fact_ids: string[] }[];
+  closest_work_order: string;
+  set_aside: { work_order: string; reason: string }[];
+  matches: { requirement: string; fact_ids: string[] }[];
+  gaps: { requirement: string; plan: string; open_work_order: string }[];
+  note: string;
+};
+
+export type TraceStep = { label: string; detail: string };
+
+export type Trace = {
+  steps: TraceStep[];
+  provider: string;
+  model: string;
+  ms: number;
+  tokens: number | null;
+  demo: boolean;
+  removed: number;
+  flagged: boolean;
+  fallbackFrom: string[];
+};
+
+export type WorkOrderResult =
+  | { ok: true; answer: AgentAnswer; fallback: boolean; trace: Trace }
+  | { ok: false; code: "invalid" | "rate_limited" | "budget" | "unavailable"; error: string };

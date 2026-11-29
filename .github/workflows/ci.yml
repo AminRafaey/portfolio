@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  evals:
+    # Every change to the agent has to pass the test set. Skipped until an AI key is added as a secret.
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.GEMINI_API_KEY != '' || secrets.ANTHROPIC_API_KEY != '' || secrets.OPENAI_API_KEY != '' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      EVALS_TOKEN: ${{ secrets.EVALS_TOKEN || 'ci-evals-token' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        if: env.HAS_KEY == 'true'
+        with:
+          python-version: "3.12"
+      - name: Build and start the site
+        if: env.HAS_KEY == 'true'
+        run: |
+          npm ci
+          npm run build
+          npx next start -p 3000 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000 > /dev/null && break; sleep 1; done
+      - name: Run the evals
+        if: env.HAS_KEY == 'true'
+        run: |
+          pip install -r evals/requirements.txt
+          python evals/run_evals.py --base-url http://localhost:3000 --min-pass 0.85
+      - name: Skip note
+        if: env.HAS_KEY != 'true'
+        run: echo "No AI key in the repo's secrets yet, so the evals were skipped."
