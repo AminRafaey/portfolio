@@ -60,15 +60,17 @@ Point it at an n8n, Make or Zapier webhook, or an Airtable automation, that emai
 
 ## Airtable: a copy of every work order
 
-With `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` set, the site saves each answered work order and each video reply request to Airtable, after the visitor already has their answer. Without them nothing is stored.
+With `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` set, the site saves each answered work order and each video reply request to Airtable, after the visitor already has their answer, and reads the photos for "When I'm not working". Without them nothing is stored and the photo section is hidden.
 
-1. In Airtable, open Builder hub and create a personal access token with the `data.records:write` scope, limited to the portfolio base.
+1. In Airtable, create a personal access token (airtable.com/create/tokens) with the `data.records:read` and `data.records:write` scopes, limited to the portfolio base. Read is for the photos, write is for work orders and video requests.
 2. In Vercel, add `AIRTABLE_TOKEN` (the token) and `AIRTABLE_BASE_ID` (the `app...` part of the base's URL), then redeploy.
 
-The base needs two tables. Field names must match:
+The base needs three tables. Field names must match:
 
 - **Work orders**: Work order (text, first field), Kind (single select: Problem, Job post, Off topic), Visitor text, Restated, Answer (long text), Closest work order (text), Video reply offered and Instructions in text (checkboxes), Lines removed, Tokens and Seconds (numbers), Provider and Model (text), Received (created time), Status (single select: New, Read, Replied; new rows start as New).
 - **Video requests**: Email (first field), Name, Work order, Problem (long text), Status (single select: New, Recording, Sent), Video link (URL), Received (created time).
+
+- **Away from work**: Name (first field, only for you), Photo (attachment), Caption (shown under the photo), Alt text (read out by screen readers), Show (checkbox), Order (number). The section "When I'm not working" shows every row with Show ticked and a photo, sorted by Order, and is hidden when there are none. Photos are served through `/api/away/<record id>`, which re-encodes them (dropping metadata such as a phone's location) and lets the CDN cache them, because Airtable's own file links expire.
 
 `LEAD_WEBHOOK_URL` still works next to Airtable, for a Slack or email notification.
 

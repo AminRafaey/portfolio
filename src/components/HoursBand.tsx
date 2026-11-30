@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { profile } from "@/content/profile";
 import { clockLabel, daysLabel, nextShift } from "@/lib/desk";
 
-type Band = { on: boolean[]; now: number; place: string; range: string | null };
+type Band = { on: boolean[]; now: number; range: string | null };
 
 const LABELS = [0, 3, 6, 9, 12, 15, 18, 21].map((h) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? "AM" : "PM"}`);
 
@@ -33,7 +33,7 @@ function homeBand(): Band | null {
   if (!hours) return null;
   const start = toMinutes(hours.start);
   const length = (toMinutes(hours.end) - start + 1440) % 1440 || 1440;
-  return { on: cellsFor(start, length), now: -1, place: hours.timeZone.split("/").pop()!.replace(/_/g, " "), range: null };
+  return { on: cellsFor(start, length), now: -1, range: null };
 }
 
 /** In the browser: the same hours in the visitor's own time. */
@@ -50,7 +50,6 @@ function localBand(now: Date): Band | null {
   return {
     on: cellsFor(minutesOfDay(shift.start), length),
     now: now.getHours(),
-    place: zone.split("/").pop()?.replace(/_/g, " ") || "Where you are",
     range: sameAsHome ? null : local,
   };
 }
@@ -76,9 +75,7 @@ export function HoursBand() {
         <p className="hours-note">{when}. Shown in your time.</p>
       </div>
       <div className="hours-row">
-        <span className="hours-row-label">
-          Your time<span>{band.place}</span>
-        </span>
+        <span className="hours-row-label">Your time</span>
         <div className="hours-track">
           <div
             className="hours-grid"

@@ -9,25 +9,25 @@ import type { AgentAnswer, Trace } from "./types";
  * Needs AIRTABLE_TOKEN (a personal access token with data.records:write on the base)
  * and AIRTABLE_BASE_ID. Without them nothing is stored and the site works as before.
  */
-export const TABLES = { workOrders: "Work orders", videoRequests: "Video requests" } as const;
+export const TABLES = { workOrders: "Work orders", videoRequests: "Video requests", away: "Away from work" } as const;
 
-const API = "https://api.airtable.com/v0";
-
-function config(): { token: string; base: string } | null {
+/** Airtable settings from the environment. AIRTABLE_API_URL is only for tests against a local stand-in. */
+export function airtableConfig(): { token: string; base: string; api: string } | null {
   const token = process.env.AIRTABLE_TOKEN;
   const base = process.env.AIRTABLE_BASE_ID;
-  return token && base ? { token, base } : null;
+  const api = process.env.AIRTABLE_API_URL || "https://api.airtable.com/v0";
+  return token && base ? { token, base, api } : null;
 }
 
 export function storeEnabled(): boolean {
-  return config() !== null;
+  return airtableConfig() !== null;
 }
 
 async function createRecord(table: string, fields: Record<string, unknown>): Promise<boolean> {
-  const c = config();
+  const c = airtableConfig();
   if (!c) return false;
   try {
-    const res = await fetch(`${API}/${c.base}/${encodeURIComponent(table)}`, {
+    const res = await fetch(`${c.api}/${c.base}/${encodeURIComponent(table)}`, {
       method: "POST",
       headers: { authorization: `Bearer ${c.token}`, "content-type": "application/json" },
       // typecast lets Airtable add a select option the table doesn't have yet.

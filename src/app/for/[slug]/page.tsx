@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AnswerView } from "@/components/AnswerView";
+import { AwayFromWork } from "@/components/AwayFromWork";
 import { ClosedWorkOrders } from "@/components/ClosedWorkOrders";
 import { Masthead } from "@/components/Masthead";
 import { Contact, Footer, HowIWork, OpenWorkOrders } from "@/components/Sections";
@@ -95,6 +96,7 @@ export default async function CompanyPage({ params }: Params) {
         <ClosedWorkOrders />
         <OpenWorkOrders />
         <HowIWork />
+        <AwayFromWork />
         <Contact />
       </main>
       <Footer />

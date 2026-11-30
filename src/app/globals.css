@@ -57,10 +57,7 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
 .brand:hover { color: var(--ink); }
-.brand-mark {
-  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
-  background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; letter-spacing: 0.02em;
-}
+.brand-photo { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--sunk); }
 .brand-text { display: flex; flex-direction: column; gap: 1px; }
 .brand-name { font-weight: 600; font-size: 16px; }
 .brand-role { font-size: 14px; color: var(--muted); }
@@ -365,7 +362,6 @@ a.proof-chip:hover { background: #e1e7ff; color: var(--ink); }
 .hours-note { margin: 0; font-size: 16px; color: var(--muted); }
 .hours-row { margin-top: 28px; display: flex; align-items: center; gap: 16px; }
 .hours-row-label { flex: 0 0 116px; font-size: 14px; font-weight: 600; }
-.hours-row-label span { display: block; font-weight: 400; color: var(--muted); }
 .hours-track { flex: 1; min-width: 0; }
 .hours-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; }
 .hours-cell { height: 34px; border-radius: 6px; background: #eef1f6; }
@@ -378,6 +374,12 @@ a.proof-chip:hover { background: #e1e7ff; color: var(--ink); }
 .facts-item { padding: 20px 0; border-bottom: 1px solid var(--rule); }
 .facts-label { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
 .facts-text { margin: 6px 0 0; font-size: 17px; line-height: 1.5; }
+
+/* When I'm not working */
+.away-grid { margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 24px; }
+.away-item { margin: 0; }
+.away-item img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; background: var(--sunk); }
+.away-item figcaption { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 
 /* Video reply form */
 .video-form { margin-top: 6px; display: flex; flex-direction: column; gap: 12px; }
@@ -396,16 +398,17 @@ a.proof-chip:hover { background: #e1e7ff; color: var(--ink); }
 /* Contact and footer */
 .contact {
   margin: 88px 0 72px; padding: 56px clamp(24px, 5vw, 64px); border-radius: 28px; background: var(--ink); color: #fff;
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px 48px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 32px 48px;
 }
 .contact :focus-visible { outline-color: #fff; }
-.contact-main { flex: 999 1 520px; min-width: 0; }
+.contact-photo { flex: 0 0 200px; width: 200px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; }
+.contact-main { flex: 999 1 360px; min-width: 0; }
 .contact .h2 { color: #fff; font-size: clamp(34px, 3.6vw, 44px); }
 .contact-text { margin: 16px 0 0; max-width: 56ch; font-size: 18px; line-height: 1.55; color: #c9cfe3; }
 .contact-links { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px 26px; font-size: 16px; }
 .contact-links a { color: #fff; }
 .contact-links a:hover { color: #c9cfe3; }
-.contact-actions { flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px; }
+.contact-actions { flex: 1 1 260px; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
 .contact-actions .btn { min-height: 52px; font-size: 17px; }
 .contact-video { display: flex; justify-content: center; align-items: center; min-height: 44px; color: #c9cfe3; font-size: 16px; }
 .contact-video:hover { color: #fff; }
@@ -447,6 +450,11 @@ a.proof-chip:hover { background: #e1e7ff; color: var(--ink); }
   .page-thumb { width: 48px; height: 84px; }
   .visitor-text { font-size: 26px; }
   .contact { margin-top: 64px; }
+  .contact-photo { flex-basis: 128px; width: 128px; border-radius: 16px; }
+  .contact-actions { max-width: none; }
+  .away-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .away-item:first-child { grid-column: 1 / -1; }
+  .away-item img { border-radius: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

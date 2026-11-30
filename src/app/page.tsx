@@ -1,3 +1,4 @@
+import { AwayFromWork } from "@/components/AwayFromWork";
 import { ClosedWorkOrders } from "@/components/ClosedWorkOrders";
 import { Masthead } from "@/components/Masthead";
 import { Contact, Footer, HowIWork, OpenWorkOrders } from "@/components/Sections";
@@ -12,6 +13,7 @@ export default function Home() {
         <ClosedWorkOrders />
         <OpenWorkOrders />
         <HowIWork />
+        <AwayFromWork />
         <Contact />
       </main>
       <Footer />

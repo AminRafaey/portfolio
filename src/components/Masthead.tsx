@@ -1,16 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
+import avatar from "@/assets/amin-avatar.jpg";
 import { profile } from "@/content/profile";
 import { deskState } from "@/lib/desk";
 
 const timeFormat = () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-const initials = profile.name
-  .split(" ")
-  .map((part) => part[0])
-  .join("")
-  .slice(0, 2);
 
 /** Desk status in the visitor's own time, with the weekday when it isn't today for them. */
 function deskStatus(now: Date): { atDesk: boolean; text: string } | null {
@@ -40,9 +36,7 @@ export function Masthead() {
   return (
     <header className="masthead">
       <a className="brand" href="/">
-        <span className="brand-mark" aria-hidden="true">
-          {initials}
-        </span>
+        <Image className="brand-photo" src={avatar} alt="" width={40} height={40} priority />
         <span className="brand-text">
           <span className="brand-name">{profile.name}</span>
           <span className="brand-role">{profile.role}</span>
