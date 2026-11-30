@@ -67,7 +67,7 @@ With `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` set, the site saves each answered w
 
 The base needs two tables. Field names must match:
 
-- **Work orders**: Work order (text, first field), Kind (single select: Problem, Job post, Off topic), Visitor text, Restated, Answer (long text), Closest work order (text), Video reply offered and Instructions in text (checkboxes), Lines removed, Tokens and Seconds (numbers), Provider and Model (text), Received (created time), Status (single select, for you).
+- **Work orders**: Work order (text, first field), Kind (single select: Problem, Job post, Off topic), Visitor text, Restated, Answer (long text), Closest work order (text), Video reply offered and Instructions in text (checkboxes), Lines removed, Tokens and Seconds (numbers), Provider and Model (text), Received (created time), Status (single select: New, Read, Replied; new rows start as New).
 - **Video requests**: Email (first field), Name, Work order, Problem (long text), Status (single select: New, Recording, Sent), Video link (URL), Received (created time).
 
 `LEAD_WEBHOOK_URL` still works next to Airtable, for a Slack or email notification.

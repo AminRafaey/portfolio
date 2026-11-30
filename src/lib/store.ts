@@ -98,6 +98,7 @@ export function saveWorkOrder(input: {
   return createRecord(TABLES.workOrders, {
     "Work order": input.number || "Unnumbered",
     Kind: KIND_NAMES[answer.kind],
+    Status: "New",
     "Visitor text": input.text,
     Restated: answer.restated,
     Answer: answerText(answer, input.fallback),
