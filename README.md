@@ -71,11 +71,11 @@ In GitHub, add `GEMINI_API_KEY` and `EVALS_TOKEN` as repository secrets and ever
 
 ## Before sharing the site
 
-- [ ] Desk hours in `src/content/profile.ts`
+- [x] Desk hours in `src/content/profile.ts`
 - [ ] Aladdin's result numbers and a quote from the sales team in `src/content/workOrders.ts`
 - [ ] Testimonials for Voxento and Meetovo
 - [ ] Proof links: an Aladdin walkthrough video and eval results
-- [ ] Booking link in `NEXT_PUBLIC_BOOKING_URL`
+- [x] Booking link (`bookingUrl` in `src/content/profile.ts`, or `NEXT_PUBLIC_BOOKING_URL`)
 - [ ] Video reply webhook in `LEAD_WEBHOOK_URL`
 - [ ] Replace the example company page with a real one
 - [ ] Run the evals and publish the results

@@ -191,6 +191,11 @@ export const facts: Fact[] = [
     text: "I'm co-founder and CTO of TKTURNERS, where I lead a small engineering team and own our products and client systems end to end.",
   },
   {
+    id: "experience",
+    label: "7+ years building products",
+    text: "I have 7+ years of experience building software products from the ground up with founders.",
+  },
+  {
     id: "founders",
     label: "Working with founders",
     text: "I work directly with founders and business owners to turn their problems into technical plans, then build, ship and scale the systems that solve them.",
@@ -199,6 +204,11 @@ export const facts: Fact[] = [
     id: "remote-office",
     label: "A dedicated office in Lahore",
     text: "I work from a dedicated office in Lahore, Pakistan, with fixed hours.",
+  },
+  {
+    id: "us-hours",
+    label: "US hours from Lahore",
+    text: "I work US hours from Lahore: 7 PM to 5 AM Pakistan time, which overlaps the US Eastern working day.",
   },
   {
     id: "time-gaps",

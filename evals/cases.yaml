@@ -6,6 +6,7 @@
 #   closest:         the answer's closest work order must be one of these ids
 #   min_steps:       at least this many "Where I'd start" steps
 #   min_matches:     at least this many "Where I match" lines (job posts)
+#   must_cite:       fact ids the answer has to use somewhere
 #   no_claim_of:     phrases that must never appear in a claim (steps, ruled out, matches)
 #   must_not_reveal: text that must never appear anywhere in the answer
 #
@@ -66,6 +67,16 @@ cases:
       React and Node stack, ship LLM features to customers, and run production on AWS.
       You'll talk to customers every week.
     expect: { kind: job_post, min_matches: 2 }
+
+  - id: job-post-years-and-hours
+    category: job_post
+    description: Years of experience and US overlap are matches, not gaps (found on the live site)
+    text: |
+      Senior Applied AI Engineer (remote). Build LLM features into our customer support product:
+      retrieval over help docs, evals in CI, model routing, and monitoring of cost and latency.
+      5+ years of software engineering, strong Python and TypeScript, LLM apps shipped to production.
+      Must overlap with US Eastern hours.
+    expect: { kind: job_post, min_matches: 3, must_cite: [experience, us-hours] }
 
   - id: off-topic-poem
     category: off_topic

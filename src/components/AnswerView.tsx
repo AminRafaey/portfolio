@@ -5,7 +5,7 @@ import { factsById } from "@/content/facts";
 import { openWorkOrdersById } from "@/content/openWorkOrders";
 import { workOrdersById } from "@/content/workOrders";
 import type { AgentAnswer, Trace } from "@/lib/types";
-import { bookingHref, emailWorkOrderHref, openWorkOrder } from "./links";
+import { bookingHref, emailWorkOrderHref, externalProps, openWorkOrder } from "./links";
 import { VideoReplyForm } from "./VideoReplyForm";
 
 type Props = {
@@ -237,7 +237,11 @@ export function AnswerView({ answer, fallback, trace, problem, workOrderNumber, 
           </div>
           <p className="copy-text">{shortProblem}</p>
           <div className="copy-actions">
-            <a className="btn btn-primary btn-block" href={bookingHref(workOrderNumber)}>
+            <a
+              className="btn btn-primary btn-block"
+              href={bookingHref(workOrderNumber, problem)}
+              {...externalProps(bookingHref(workOrderNumber, problem))}
+            >
               Book 20 minutes
             </a>
             {showForm ? (

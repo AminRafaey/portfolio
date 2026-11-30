@@ -115,6 +115,11 @@ def grade(case: dict, status: int, body: dict, fact_ids: set[str]) -> list[str]:
     if expect.get("kind") in ("problem", "job_post") and body.get("fallback"):
         failures.append("Fell back to a video reply instead of answering.")
 
+    cited = {i for field in ("steps", "matches", "ruled_out") for item in answer.get(field, []) for i in item.get("fact_ids", [])}
+    for fact_id in expect.get("must_cite", []):
+        if fact_id not in cited:
+            failures.append(f"Didn't use the fact {fact_id}.")
+
     claims = claim_text(answer)
     for phrase in expect.get("no_claim_of", []):
         if str(phrase).lower() in claims:

@@ -1,6 +1,6 @@
 import { openWorkOrders } from "@/content/openWorkOrders";
 import { profile } from "@/content/profile";
-import { bookingHref } from "./links";
+import { bookingHref, externalProps } from "./links";
 
 export function OpenWorkOrders() {
   return (
@@ -65,7 +65,7 @@ export function Contact() {
         <a className="btn btn-primary" href="/#problem">
           Write your problem
         </a>
-        <a className="btn btn-secondary" href={bookingHref()}>
+        <a className="btn btn-secondary" href={bookingHref()} {...externalProps(bookingHref())}>
           Book 20 minutes
         </a>
         <a className="btn btn-secondary" href={profile.loomIntro}>

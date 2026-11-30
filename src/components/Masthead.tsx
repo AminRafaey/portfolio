@@ -2,33 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { profile } from "@/content/profile";
+import { deskState } from "@/lib/desk";
 
 const timeFormat = (timeZone?: string) =>
   new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone });
 
-function minutesInZone(date: Date, timeZone: string): number {
-  const parts = timeFormat(timeZone).formatToParts(date);
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
-  return get("hour") * 60 + get("minute");
-}
-
-function toMinutes(hhmm: string): number {
-  const [h, m] = hhmm.split(":").map(Number);
-  return h * 60 + (m || 0);
-}
-
-/** Desk status in the visitor's own time. Pakistan has no daylight saving, so minute math is safe. */
+/** Desk status in the visitor's own time, with the weekday when it isn't today for them. */
 function deskStatus(now: Date): { label: string; value: string } | null {
   if (!profile.deskHours) return null;
-  const nowMin = minutesInZone(now, profile.timeZone);
-  const start = toMinutes(profile.deskHours.start);
-  const end = toMinutes(profile.deskHours.end);
-  const local = timeFormat();
-  if (nowMin >= start && nowMin < end) {
-    return { label: "At my desk until", value: local.format(new Date(now.getTime() + (end - nowMin) * 60_000)) };
-  }
-  const untilStart = (start - nowMin + 1440) % 1440;
-  return { label: "Back at my desk", value: local.format(new Date(now.getTime() + untilStart * 60_000)) };
+  const state = deskState(now, profile.deskHours, profile.timeZone);
+  if (!state) return null;
+  const day = new Intl.DateTimeFormat("en-CA");
+  const time = timeFormat().format(state.at);
+  const value =
+    day.format(state.at) === day.format(now)
+      ? time
+      : `${new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(state.at)} ${time}`;
+  return { label: state.atDesk ? "At my desk until" : "Back at my desk", value };
 }
 
 export function Masthead() {
