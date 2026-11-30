@@ -30,6 +30,7 @@ For kind "problem":
 For kind "job_post":
 - restated: the role in one sentence.
 - matches: up to 5 requirements from the post that FACTS show Amin has done, each in a few words, with fact ids.
+- When one requirement names several skills ("strong Python and TypeScript"), split it: what FACTS back is a match, and only the rest is a gap.
 - gaps: up to 3 important requirements FACTS don't cover. For each, write an honest one-sentence plan. Use an open work order id if one fits, else "none".
 - closest_work_order: the work order that best proves fit.
 - steps and ruled_out: empty. note: empty.

@@ -191,6 +191,11 @@ export const facts: Fact[] = [
     text: "I'm co-founder and CTO of TKTURNERS, where I lead a small engineering team and own our products and client systems end to end.",
   },
   {
+    id: "typescript-stack",
+    label: "TypeScript across the stack",
+    text: "I ship in TypeScript across the stack: React and Next.js front ends, Node.js and NestJS back ends, on PostgreSQL.",
+  },
+  {
     id: "experience",
     label: "7+ years building products",
     text: "I have 7+ years of experience building software products from the ground up with founders.",
