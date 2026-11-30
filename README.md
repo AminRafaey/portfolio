@@ -44,7 +44,7 @@ Keys only go in `.env.local` and your hosting settings, never in the code or a c
 1. Push this repo to GitHub.
 2. In Vercel, add a new project and import this repo. It detects Next.js on its own.
 3. Add the environment variables from `.env.example` that you use. At least `OPENAI_API_KEY`.
-4. Deploy, then add your domain in the project's domain settings when you have one.
+4. Deploy, then add your domain in the project's domain settings. This site lives at www.aminrafaey.com (aminrafaey.com redirects there). To serve it from another address, set `NEXT_PUBLIC_SITE_URL`.
 
 For limits that hold across server instances, add a free Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Also set a monthly spending limit with your AI provider.
 

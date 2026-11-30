@@ -9,6 +9,7 @@ export const dynamic = "force-static";
 export const metadata: Metadata = {
   title: "How this site's agent is tested: Amin Rafaey",
   description: "The test set every change to this site's agent has to pass.",
+  alternates: { canonical: "/evals" },
 };
 
 type CaseResult = { id: string; category: string; description: string; passed: boolean; failures: string[] };
