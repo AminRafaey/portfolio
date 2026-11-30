@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
-import avatar from "@/assets/amin-avatar.jpg";
+import avatar1x from "@/assets/amin-avatar-40.jpg";
+import avatar2x from "@/assets/amin-avatar-80.jpg";
+import avatar3x from "@/assets/amin-avatar-120.jpg";
 import { profile } from "@/content/profile";
 import { deskState } from "@/lib/desk";
 
@@ -36,7 +37,17 @@ export function Masthead() {
   return (
     <header className="masthead">
       <a className="brand" href="/">
-        <Image className="brand-photo" src={avatar} alt="" width={40} height={40} priority />
+        {/* Pre-sized and sharpened for each screen density, shown pixel for pixel: resizing a face this small on the fly blurs it. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="brand-photo"
+          src={avatar2x.src}
+          srcSet={`${avatar1x.src} 1x, ${avatar2x.src} 2x, ${avatar3x.src} 3x`}
+          alt=""
+          width={40}
+          height={40}
+          fetchPriority="high"
+        />
         <span className="brand-text">
           <span className="brand-name">{profile.name}</span>
           <span className="brand-role">{profile.role}</span>
