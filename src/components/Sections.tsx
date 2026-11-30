@@ -1,5 +1,3 @@
-import Image from "next/image";
-import portrait from "@/assets/amin-portrait.jpg";
 import { openWorkOrders } from "@/content/openWorkOrders";
 import { profile } from "@/content/profile";
 import { HoursBand } from "./HoursBand";
@@ -71,13 +69,6 @@ export function Contact() {
   const booking = bookingHref();
   return (
     <section id="contact" className="contact no-print" aria-labelledby="ct-h">
-      <Image
-        className="contact-photo"
-        src={portrait}
-        alt={profile.name}
-        sizes="(max-width: 640px) 128px, 200px"
-        placeholder="blur"
-      />
       <div className="contact-main">
         <h2 id="ct-h" className="h2">
           Rather talk it through?
