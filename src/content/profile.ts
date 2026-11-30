@@ -19,6 +19,8 @@ export const profile = {
    * NEXT_PUBLIC_BOOKING_URL overrides this.
    */
   bookingUrl: "https://calendly.com/tkturners/strategic-planning-session-1",
+  /** The "When I'm not working" photo section (photos come from Airtable). Off for now; set to true to bring it back. */
+  showAwayFromWork: false,
   /** Shown under "How I work". */
   howIWork: [
     { label: "Where", text: "Remote, from a dedicated office with fixed hours.", facts: ["remote-office"] },

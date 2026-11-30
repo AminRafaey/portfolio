@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { profile } from "@/content/profile";
 import { firstImage } from "@/lib/away";
 import { airtableConfig, TABLES } from "@/lib/store";
 
@@ -15,7 +16,7 @@ const notFound = () => new Response("Not found", { status: 404 });
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const c = airtableConfig();
-  if (!c || !/^rec[A-Za-z0-9]{14}$/.test(id)) return notFound();
+  if (!profile.showAwayFromWork || !c || !/^rec[A-Za-z0-9]{14}$/.test(id)) return notFound();
 
   try {
     const res = await fetch(`${c.api}/${c.base}/${encodeURIComponent(TABLES.away)}/${id}`, {

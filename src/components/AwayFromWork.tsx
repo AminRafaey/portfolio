@@ -1,7 +1,12 @@
+import { profile } from "@/content/profile";
 import { getAwayPhotos } from "@/lib/away";
 
-/** Photos from life outside work, managed in Airtable. Hidden until at least one photo is set to show. */
+/**
+ * Photos from life outside work, managed in Airtable. Hidden while profile.showAwayFromWork is
+ * false, and until at least one photo is set to show.
+ */
 export async function AwayFromWork() {
+  if (!profile.showAwayFromWork) return null;
   const photos = await getAwayPhotos();
   if (!photos.length) return null;
 
