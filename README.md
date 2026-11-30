@@ -58,6 +58,20 @@ For limits that hold across server instances, add a free Upstash Redis database 
 
 Point it at an n8n, Make or Zapier webhook, or an Airtable automation, that emails you and logs the request. Until it's set, the form tells visitors to email you instead.
 
+## Airtable: a copy of every work order
+
+With `AIRTABLE_TOKEN` and `AIRTABLE_BASE_ID` set, the site saves each answered work order and each video reply request to Airtable, after the visitor already has their answer. Without them nothing is stored.
+
+1. In Airtable, open Builder hub and create a personal access token with the `data.records:write` scope, limited to the portfolio base.
+2. In Vercel, add `AIRTABLE_TOKEN` (the token) and `AIRTABLE_BASE_ID` (the `app...` part of the base's URL), then redeploy.
+
+The base needs two tables. Field names must match:
+
+- **Work orders**: Work order (text, first field), Kind (single select: Problem, Job post, Off topic), Visitor text, Restated, Answer (long text), Closest work order (text), Video reply offered and Instructions in text (checkboxes), Lines removed, Tokens and Seconds (numbers), Provider and Model (text), Received (created time), Status (single select, for you).
+- **Video requests**: Email (first field), Name, Work order, Problem (long text), Status (single select: New, Recording, Sent), Video link (URL), Received (created time).
+
+`LEAD_WEBHOOK_URL` still works next to Airtable, for a Slack or email notification.
+
 ## Evals
 
 ```bash
@@ -76,6 +90,6 @@ In GitHub, add `GEMINI_API_KEY` and `EVALS_TOKEN` as repository secrets and ever
 - [ ] Testimonials for Voxento and Meetovo
 - [ ] Proof links: an Aladdin walkthrough video and eval results
 - [x] Booking link (`bookingUrl` in `src/content/profile.ts`, or `NEXT_PUBLIC_BOOKING_URL`)
-- [ ] Video reply webhook in `LEAD_WEBHOOK_URL`
+- [ ] Airtable token and base in Vercel (`AIRTABLE_TOKEN`, `AIRTABLE_BASE_ID`), or a webhook in `LEAD_WEBHOOK_URL`
 - [ ] Replace the example company page with a real one
 - [ ] Run the evals and publish the results

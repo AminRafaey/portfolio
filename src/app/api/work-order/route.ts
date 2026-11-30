@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { answerWorkOrder } from "@/lib/agent";
 import { getClientIp, prepareVisitorText } from "@/lib/guard";
 import { checkRateLimit } from "@/lib/limits";
+import { saveWorkOrder, storeEnabled } from "@/lib/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,5 +35,14 @@ export async function POST(req: Request) {
   }
 
   const result = await answerWorkOrder(prepared.text, prepared.flagged);
+
+  // Keep a copy for Amin after the visitor has their answer. Eval runs aren't stored.
+  if (result.ok && !isEvalRun && storeEnabled()) {
+    const raw = (body as { workOrder?: unknown }).workOrder;
+    const number = typeof raw === "string" && /^\d{1,8}$/.test(raw) ? raw : "";
+    const text = prepared.text;
+    after(() => saveWorkOrder({ number, text, answer: result.answer, fallback: result.fallback, trace: result.trace }));
+  }
+
   return NextResponse.json(result, { status: result.ok ? 200 : 503 });
 }

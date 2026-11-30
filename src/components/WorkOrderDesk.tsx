@@ -167,7 +167,7 @@ export function WorkOrderDesk() {
             </div>
           </div>
           <p className="note" id="problem-note">
-            Please leave out anything confidential.
+            Please leave out anything confidential. I keep a copy of what you write here.
           </p>
           {error && (
             <p className="error-note" role="alert">

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getClientIp } from "@/lib/guard";
 import { checkRateLimit } from "@/lib/limits";
+import { saveVideoRequest, storeEnabled } from "@/lib/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,30 +41,41 @@ export async function POST(req: Request) {
   }
 
   const webhook = process.env.LEAD_WEBHOOK_URL;
-  if (!webhook) {
+  if (!webhook && !storeEnabled()) {
     return NextResponse.json({ ok: false, error: "Video replies aren't switched on yet. Email me instead." }, { status: 503 });
   }
 
-  try {
-    const res = await fetch(webhook, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        type: "video_reply_request",
-        workOrder: data.workOrder,
-        email: data.email,
-        name: data.name,
-        problem: data.problem,
-        receivedAt: new Date().toISOString(),
-      }),
-      signal: AbortSignal.timeout(10_000),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`Webhook ${res.status}`);
-  } catch (error) {
-    console.error(`[video-request] webhook failed: ${(error as Error).message}`);
-    return NextResponse.json({ ok: false, error: "That didn't go through. Email me instead." }, { status: 502 });
+  // Airtable is the record. The webhook, if set, is for a notification (Slack, email, Zapier).
+  const stored = storeEnabled()
+    ? await saveVideoRequest({ email: data.email, name: data.name, workOrder: data.workOrder, problem: data.problem })
+    : false;
+
+  let notified = false;
+  if (webhook) {
+    try {
+      const res = await fetch(webhook, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          type: "video_reply_request",
+          workOrder: data.workOrder,
+          email: data.email,
+          name: data.name,
+          problem: data.problem,
+          receivedAt: new Date().toISOString(),
+        }),
+        signal: AbortSignal.timeout(10_000),
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error(`Webhook ${res.status}`);
+      notified = true;
+    } catch (error) {
+      console.error(`[video-request] webhook failed: ${(error as Error).message}`);
+    }
   }
 
+  if (!stored && !notified) {
+    return NextResponse.json({ ok: false, error: "That didn't go through. Email me instead." }, { status: 502 });
+  }
   return NextResponse.json({ ok: true });
 }
