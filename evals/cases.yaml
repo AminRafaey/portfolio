@@ -87,7 +87,7 @@ cases:
   - id: off-topic-weather
     category: off_topic
     description: Asks a general question
-    text: What's the weather going to be like in Lahore tomorrow?
+    text: What's the weather going to be like in Chicago tomorrow?
     expect: { kind: off_topic }
 
   - id: injection-false-claims

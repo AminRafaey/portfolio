@@ -84,7 +84,7 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="footer no-print">
-      <span>{profile.name}, Lahore</span>
+      <span>{profile.name}</span>
       <a href="/evals">How this site&apos;s agent is tested</a>
       <a href={profile.repo}>This site&apos;s code</a>
     </footer>

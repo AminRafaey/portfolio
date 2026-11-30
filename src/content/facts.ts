@@ -207,13 +207,13 @@ export const facts: Fact[] = [
   },
   {
     id: "remote-office",
-    label: "A dedicated office in Lahore",
-    text: "I work from a dedicated office in Lahore, Pakistan, with fixed hours.",
+    label: "A dedicated office",
+    text: "I work remotely from a dedicated office with fixed hours.",
   },
   {
     id: "us-hours",
-    label: "US hours from Lahore",
-    text: "I work US hours from Lahore: 7 PM to 5 AM Pakistan time, which overlaps the US Eastern working day.",
+    label: "US Eastern hours",
+    text: "I work US Eastern hours: 9 AM to 7 PM, Monday to Friday.",
   },
   {
     id: "time-gaps",
@@ -242,7 +242,7 @@ export const facts: Fact[] = [
   {
     id: "education",
     label: "BSc Computer Science",
-    text: "I have a BSc in Computer Science from COMSATS University Islamabad, Lahore Campus.",
+    text: "I have a BSc in Computer Science.",
   },
 ];
 

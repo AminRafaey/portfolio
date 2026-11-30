@@ -10,7 +10,7 @@ const timeFormat = (timeZone?: string) =>
 /** Desk status in the visitor's own time, with the weekday when it isn't today for them. */
 function deskStatus(now: Date): { label: string; value: string } | null {
   if (!profile.deskHours) return null;
-  const state = deskState(now, profile.deskHours, profile.timeZone);
+  const state = deskState(now, profile.deskHours);
   if (!state) return null;
   const day = new Intl.DateTimeFormat("en-CA");
   const time = timeFormat().format(state.at);
@@ -31,7 +31,6 @@ export function Masthead() {
   }, []);
 
   const yours = now ? timeFormat().format(now) : "--:--";
-  const mine = now ? timeFormat(profile.timeZone).format(now) : "--:--";
   const desk = now ? deskStatus(now) : null;
 
   return (
@@ -50,10 +49,6 @@ export function Masthead() {
         <div className="clock">
           <span className="clock-label">Your time</span>
           <span className="clock-value">{yours}</span>
-        </div>
-        <div className="clock">
-          <span className="clock-label">My time</span>
-          <span className="clock-value">{mine}</span>
         </div>
         {desk && (
           <div className="clock">
