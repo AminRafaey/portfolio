@@ -42,6 +42,19 @@ export const workOrders: WorkOrder[] = [
       { text: "Schema checks, retries and a human review step before anything goes out.", facts: ["aladdin-reliability"] },
       { text: "LLM evals that score the output.", facts: ["aladdin-evals"] },
     ],
+    flow: {
+      title: "How it works",
+      steps: [
+        { text: "A small model I trained takes the first pass" },
+        { text: "Agents research the company and its contacts" },
+        [{ text: "Qualify the lead" }, { text: "Or reject it, with the reason recorded", tone: "reject" }],
+        { text: "Draft emails and call pitches" },
+        { text: "Schema checks, retries and human review" },
+        { text: "Sent to the sales team", tone: "end" },
+      ],
+      note: "LLM evals score the output.",
+      facts: ["aladdin-first-pass-model", "aladdin-pipelines", "aladdin-rejection-rules", "aladdin-reliability", "aladdin-evals"],
+    },
     // TODO(Amin): result, e.g. { text: "Sales now gets N prospects a day and works most of them. Cost per lead fell from $X to $Y.", facts: [...] }
     // TODO(Amin): signedOff: { quote: "...", name: "...", role: "Sales, TKTURNERS" }
   },
@@ -73,6 +86,7 @@ export const workOrders: WorkOrder[] = [
       facts: ["voxento-district"],
     },
     link: { label: "Voxento", url: "https://linkly.link/2m6N5" },
+    visual: "voice",
   },
   {
     id: "meetovo",
@@ -102,6 +116,7 @@ export const workOrders: WorkOrder[] = [
       facts: ["meetovo-founding"],
     },
     link: { label: "Meetovo", url: "https://linkly.link/2m6MR" },
+    visual: "pages",
   },
   {
     id: "almohanad",

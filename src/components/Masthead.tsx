@@ -4,21 +4,26 @@ import { useEffect, useState } from "react";
 import { profile } from "@/content/profile";
 import { deskState } from "@/lib/desk";
 
-const timeFormat = (timeZone?: string) =>
-  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone });
+const timeFormat = () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+const initials = profile.name
+  .split(" ")
+  .map((part) => part[0])
+  .join("")
+  .slice(0, 2);
 
 /** Desk status in the visitor's own time, with the weekday when it isn't today for them. */
-function deskStatus(now: Date): { label: string; value: string } | null {
+function deskStatus(now: Date): { atDesk: boolean; text: string } | null {
   if (!profile.deskHours) return null;
   const state = deskState(now, profile.deskHours);
   if (!state) return null;
   const day = new Intl.DateTimeFormat("en-CA");
   const time = timeFormat().format(state.at);
-  const value =
+  const when =
     day.format(state.at) === day.format(now)
       ? time
       : `${new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(state.at)} ${time}`;
-  return { label: state.atDesk ? "At my desk until" : "Back at my desk", value };
+  return { atDesk: state.atDesk, text: state.atDesk ? `At my desk until ${when}` : `Back at my desk ${when}` };
 }
 
 export function Masthead() {
@@ -30,14 +35,18 @@ export function Masthead() {
     return () => window.clearInterval(id);
   }, []);
 
-  const yours = now ? timeFormat().format(now) : "--:--";
   const desk = now ? deskStatus(now) : null;
 
   return (
     <header className="masthead">
-      <a className="masthead-name" href="/">
-        <span className="masthead-title">{profile.name}</span>
-        <span className="masthead-role">{profile.role}</span>
+      <a className="brand" href="/">
+        <span className="brand-mark" aria-hidden="true">
+          {initials}
+        </span>
+        <span className="brand-text">
+          <span className="brand-name">{profile.name}</span>
+          <span className="brand-role">{profile.role}</span>
+        </span>
       </a>
       <nav className="masthead-nav no-print" aria-label="Sections">
         <a href="/#work-orders">Closed work orders</a>
@@ -45,17 +54,16 @@ export function Masthead() {
         <a href="/#how-i-work">How I work</a>
         <a href="/#contact">Contact</a>
       </nav>
-      <div className="clocks" aria-live="off">
-        <div className="clock">
-          <span className="clock-label">Your time</span>
-          <span className="clock-value">{yours}</span>
-        </div>
+      <div className="masthead-status" aria-live="off">
         {desk && (
-          <div className="clock">
-            <span className="clock-label">{desk.label}</span>
-            <span className="clock-value">{desk.value}</span>
-          </div>
+          <span className={desk.atDesk ? "desk" : "desk desk-off"}>
+            <span className="desk-dot" aria-hidden="true" />
+            {desk.text}
+          </span>
         )}
+        <span className="your-time">
+          Your time <span className="your-time-value">{now ? timeFormat().format(now) : "--:--"}</span>
+        </span>
       </div>
     </header>
   );

@@ -36,5 +36,6 @@ export function emailWorkOrderHref(workOrderNumber: string, problem: string): st
 /** Opens a closed work order further down the page before the browser jumps to it. */
 export function openWorkOrder(id: string) {
   const el = document.getElementById(`wo-${id}`);
-  if (el instanceof HTMLDetailsElement) el.open = true;
+  const details = el instanceof HTMLDetailsElement ? el : el?.querySelector("details");
+  if (details) details.open = true;
 }

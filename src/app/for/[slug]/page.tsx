@@ -58,14 +58,14 @@ export default async function CompanyPage({ params }: Params) {
     <div className="wrap">
       <Masthead />
       <main>
-        <section className="intake intake-answered" aria-labelledby="for-h">
-          <div className="wo-head">
+        <section className="answered" aria-labelledby="for-h">
+          <div className="answered-head">
             <span>
               Work order <span className="wo-number">{numberFor(slug)}</span>
             </span>
-            <span className="stamp">Prepared for you</span>
+            <span className="pill pill-dark">Prepared for you</span>
           </div>
-          <h1 id="for-h" className="question question-small">
+          <h1 id="for-h" className="page-title">
             For {page.company}: {page.role}
           </h1>
           <p className="for-intro">{page.intro}</p>

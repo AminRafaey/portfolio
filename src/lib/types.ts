@@ -34,7 +34,15 @@ export type WorkOrder = {
   result?: Cited;
   signedOff?: { quote: string; name: string; role: string };
   link?: Proof;
+  /** How the system works, drawn beside the work order. It stands in for the "Built" lines. */
+  flow?: { title: string; steps: FlowStep[]; note?: string; facts: string[] };
+  /** A picture above a featured work order that has no flow. Decoration only. */
+  visual?: "voice" | "pages";
 };
+
+/** One box in a flow. An array is boxes side by side, like a branch. */
+export type FlowNode = { text: string; tone?: "reject" | "end" };
+export type FlowStep = FlowNode | FlowNode[];
 
 /** A senior skill Amin is building in public. It closes when its proof is live. */
 export type OpenWorkOrder = {

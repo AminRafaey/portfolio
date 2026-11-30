@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/instrument-sans/wdth.css";
 import "./globals.css";
 
 const description =

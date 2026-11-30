@@ -1,5 +1,6 @@
 import { openWorkOrders } from "@/content/openWorkOrders";
 import { profile } from "@/content/profile";
+import { HoursBand } from "./HoursBand";
 import { bookingHref, externalProps } from "./links";
 
 export function OpenWorkOrders() {
@@ -11,39 +12,52 @@ export function OpenWorkOrders() {
         </h2>
         <p className="section-note">What I&apos;m building next, in public. Each one closes when its proof is live.</p>
       </div>
-      <div className="open-list">
+      <ul className="open-list">
         {openWorkOrders.map((o) => (
-          <div className="open-row" id={`owo-${o.id}`} key={o.id}>
-            <span className="open-skill">{o.skill}</span>
-            <p className="open-plan">
-              {o.plan}
-              {o.status === "closed" &&
-                o.proof?.map((p) => (
-                  <span key={p.url}>
-                    {" "}
-                    <a href={p.url}>{p.label}</a>
-                  </span>
-                ))}
-            </p>
-            {o.status === "open" ? <span className="status">Open</span> : <span className="stamp">Closed</span>}
-          </div>
+          <li className="open-item" id={`owo-${o.id}`} key={o.id}>
+            {o.status === "open" ? (
+              <span className="open-mark" aria-hidden="true" />
+            ) : (
+              <span className="open-mark open-mark-done" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 12 12">
+                  <path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            )}
+            <div>
+              <span className="open-skill">{o.skill}</span>
+              <span className="visually-hidden">{o.status === "open" ? " (open)" : " (closed)"}</span>
+              <p className="open-plan">
+                {o.plan}
+                {o.status === "closed" &&
+                  o.proof?.map((p) => (
+                    <span key={p.url}>
+                      {" "}
+                      <a href={p.url}>{p.label}</a>
+                    </span>
+                  ))}
+              </p>
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
 export function HowIWork() {
+  const rows = profile.deskHours ? profile.howIWork.filter((row) => row.label !== "Hours") : profile.howIWork;
   return (
     <section id="how-i-work" className="section no-print" aria-labelledby="hw-h">
       <h2 id="hw-h" className="h2">
         How I work
       </h2>
-      <div className="order">
-        {profile.howIWork.map((row) => (
-          <div className="row" key={row.label}>
-            <div className="row-label">{row.label}</div>
-            <p className="row-body">{row.text}</p>
+      <HoursBand />
+      <div className="facts-grid">
+        {rows.map((row) => (
+          <div className="facts-item" key={row.label}>
+            <h3 className="facts-label">{row.label}</h3>
+            <p className="facts-text">{row.text}</p>
           </div>
         ))}
       </div>
@@ -52,30 +66,33 @@ export function HowIWork() {
 }
 
 export function Contact() {
+  const booking = bookingHref();
   return (
     <section id="contact" className="contact no-print" aria-labelledby="ct-h">
-      <h2 id="ct-h" className="h2">
-        Rather talk it through?
-      </h2>
-      <p className="contact-text">
-        Write your problem in the work order at the top and I&apos;ll record you a 2-minute video reply within one
-        working day. Or book 20 minutes with me.
-      </p>
+      <div className="contact-main">
+        <h2 id="ct-h" className="h2">
+          Rather talk it through?
+        </h2>
+        <p className="contact-text">
+          Write your problem in the work order at the top and I&apos;ll record you a 2-minute video reply within one
+          working day. Or book 20 minutes with me.
+        </p>
+        <div className="contact-links">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={profile.linkedin}>LinkedIn</a>
+          <a href={profile.github}>GitHub</a>
+        </div>
+      </div>
       <div className="contact-actions">
-        <a className="btn btn-primary" href="/#problem">
+        <a className="btn btn-light" href="/#problem">
           Write your problem
         </a>
-        <a className="btn btn-secondary" href={bookingHref()} {...externalProps(bookingHref())}>
+        <a className="btn btn-outline-light" href={booking} {...externalProps(booking)}>
           Book 20 minutes
         </a>
-        <a className="btn btn-secondary" href={profile.loomIntro}>
+        <a className="contact-video" href={profile.loomIntro}>
           Watch my intro video
         </a>
-      </div>
-      <div className="contact-links">
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        <a href={profile.linkedin}>LinkedIn</a>
-        <a href={profile.github}>GitHub</a>
       </div>
     </section>
   );

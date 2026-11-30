@@ -6,6 +6,7 @@ import { openWorkOrdersById } from "@/content/openWorkOrders";
 import { workOrdersById } from "@/content/workOrders";
 import type { AgentAnswer, Trace } from "@/lib/types";
 import { bookingHref, emailWorkOrderHref, externalProps, openWorkOrder } from "./links";
+import { RunTrace } from "./RunTrace";
 import { VideoReplyForm } from "./VideoReplyForm";
 
 type Props = {
@@ -18,33 +19,37 @@ type Props = {
   animate?: boolean;
 };
 
-function ProofLine({ factIds }: { factIds: string[] }) {
+function ProofChips({ factIds, label = "Proof" }: { factIds: string[]; label?: string }) {
+  const facts = factIds.map((id) => factsById[id]).filter(Boolean);
+  if (!facts.length) return null;
   return (
-    <p className="step-proof">
-      Proof:{" "}
-      {factIds.map((id, i) => {
-        const fact = factsById[id];
-        if (!fact) return null;
-        const sep = i < factIds.length - 1 ? ", " : "";
+    <div className="proof">
+      <span className="proof-label">{label}</span>
+      {facts.map((fact) => {
         if (fact.workOrder) {
           return (
-            <span key={id}>
-              <a href={`#wo-${fact.workOrder}`} onClick={() => openWorkOrder(fact.workOrder!)}>
-                {fact.label}
-              </a>
-              {sep}
-            </span>
+            <a
+              className="proof-chip"
+              key={fact.id}
+              href={`#wo-${fact.workOrder}`}
+              onClick={() => openWorkOrder(fact.workOrder!)}
+            >
+              {fact.label}
+            </a>
           );
         }
         const url = fact.proof?.[0]?.url;
-        return (
-          <span key={id}>
-            {url ? <a href={url}>{fact.label}</a> : fact.label}
-            {sep}
+        return url ? (
+          <a className="proof-chip" key={fact.id} href={url}>
+            {fact.label}
+          </a>
+        ) : (
+          <span className="proof-chip" key={fact.id}>
+            {fact.label}
           </span>
         );
       })}
-    </p>
+    </div>
   );
 }
 
@@ -52,27 +57,20 @@ function ClosestOrder({ id }: { id: string }) {
   const order = workOrdersById[id];
   if (!order) return null;
   const built = order.built?.slice(0, 2).map((b) => b.text).join(" ") || order.summary;
+  const live = /^(Running|Live)/.test(order.stamp);
   return (
-    <article className="order" aria-labelledby={`closest-${id}`}>
-      <div className="order-head order-head-static">
-        <h3 className="order-title" id={`closest-${id}`}>
-          {order.title}
-        </h3>
-        <span className="order-org">{order.org}</span>
-        <span className="order-meta">
-          <span className="stamp">{order.stamp}</span>
-        </span>
+    <article className="closest" aria-labelledby={`closest-${id}`}>
+      <div className="case-meta">
+        <span className={live ? "status status-live" : "status"}>{order.stamp}</span>
+        <span className="case-org">{order.org}</span>
       </div>
-      {order.problem && (
-        <div className="row">
-          <div className="row-label">Problem</div>
-          <p className="row-body">{order.problem.text}</p>
-        </div>
-      )}
-      <div className="row">
-        <div className="row-label">Built</div>
-        <p className="row-body">{built}</p>
-      </div>
+      <h3 className="closest-title" id={`closest-${id}`}>
+        {order.title}
+      </h3>
+      <p className="closest-text">
+        {order.problem ? `${order.problem.text} ` : ""}
+        {built}
+      </p>
       <a className="text-link" href={`#wo-${id}`} onClick={() => openWorkOrder(id)}>
         Open the full work order
       </a>
@@ -84,18 +82,18 @@ function ProblemAnswer({ answer, headingRef }: { answer: AgentAnswer; headingRef
   return (
     <>
       <section className="answer-block" aria-labelledby="start-h">
-        <h2 id="start-h" className="h2" ref={headingRef} tabIndex={-1}>
+        <h2 id="start-h" className="answer-h" ref={headingRef} tabIndex={-1}>
           Where I&apos;d start
         </h2>
-        <ol className="steps">
+        <ol className="cards">
           {answer.steps.map((step, i) => (
-            <li className="step" key={i}>
-              <span className="step-num" aria-hidden="true">
+            <li className="card" key={i}>
+              <span className="card-num" aria-hidden="true">
                 {i + 1}
               </span>
-              <div className="step-body">
-                <p className="step-text">{step.text}</p>
-                <ProofLine factIds={step.fact_ids} />
+              <div className="card-body">
+                <p className="card-text">{step.text}</p>
+                <ProofChips factIds={step.fact_ids} />
               </div>
             </li>
           ))}
@@ -104,16 +102,14 @@ function ProblemAnswer({ answer, headingRef }: { answer: AgentAnswer; headingRef
 
       {answer.ruled_out.length > 0 && (
         <section className="answer-block" aria-labelledby="out-h">
-          <h2 id="out-h" className="h2">
+          <h2 id="out-h" className="answer-h">
             What I&apos;d rule out first
           </h2>
-          <div className="answer-rows">
+          <div className="ruled-panel">
             {answer.ruled_out.map((r, i) => (
-              <div className="row" key={i}>
-                <div className="ruled">
-                  <s className="struck">{r.approach}</s>
-                  <span className="reason">{r.reason}</span>
-                </div>
+              <div className="ruled-item" key={i}>
+                <s className="struck">{r.approach}</s>
+                <span className="reason">{r.reason}</span>
               </div>
             ))}
           </div>
@@ -122,7 +118,7 @@ function ProblemAnswer({ answer, headingRef }: { answer: AgentAnswer; headingRef
 
       {answer.closest_work_order !== "none" && (
         <section className="answer-block" aria-labelledby="close-h">
-          <h2 id="close-h" className="h2">
+          <h2 id="close-h" className="answer-h">
             Closest job I&apos;ve closed
           </h2>
           <ClosestOrder id={answer.closest_work_order} />
@@ -136,15 +132,20 @@ function JobPostAnswer({ answer, headingRef }: { answer: AgentAnswer; headingRef
   return (
     <>
       <section className="answer-block" aria-labelledby="match-h">
-        <h2 id="match-h" className="h2" ref={headingRef} tabIndex={-1}>
+        <h2 id="match-h" className="answer-h" ref={headingRef} tabIndex={-1}>
           Where I match
         </h2>
-        <ul className="steps">
+        <ul className="cards">
           {answer.matches.map((m, i) => (
-            <li className="step" key={i}>
-              <div className="step-body">
-                <p className="step-text">{m.requirement}</p>
-                <ProofLine factIds={m.fact_ids} />
+            <li className="card" key={i}>
+              <span className="card-num" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 14 14">
+                  <path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <div className="card-body">
+                <p className="card-text">{m.requirement}</p>
+                <ProofChips factIds={m.fact_ids} />
               </div>
             </li>
           ))}
@@ -153,33 +154,37 @@ function JobPostAnswer({ answer, headingRef }: { answer: AgentAnswer; headingRef
 
       {answer.gaps.length > 0 && (
         <section className="answer-block" aria-labelledby="gap-h">
-          <h2 id="gap-h" className="h2">
+          <h2 id="gap-h" className="answer-h">
             Where I&apos;m still building
           </h2>
-          <div className="answer-rows">
+          <ul className="cards">
             {answer.gaps.map((g, i) => {
               const open = openWorkOrdersById[g.open_work_order];
               return (
-                <div className="row" key={i}>
-                  <div className="row-label">{g.requirement}</div>
-                  <div className="row-body">
-                    {g.plan}
+                <li className="card" key={i}>
+                  <span className="card-num card-num-open" aria-hidden="true" />
+                  <div className="card-body">
+                    <p className="card-text">{g.requirement}</p>
+                    <p className="card-plan">{g.plan}</p>
                     {open && (
-                      <p className="step-proof">
-                        Open work order: <a href={`#owo-${open.id}`}>{open.skill}</a>
-                      </p>
+                      <div className="proof">
+                        <span className="proof-label">Open work order</span>
+                        <a className="proof-chip" href={`#owo-${open.id}`}>
+                          {open.skill}
+                        </a>
+                      </div>
                     )}
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </section>
       )}
 
       {answer.closest_work_order !== "none" && (
         <section className="answer-block" aria-labelledby="close-h">
-          <h2 id="close-h" className="h2">
+          <h2 id="close-h" className="answer-h">
             Closest proof
           </h2>
           <ClosestOrder id={answer.closest_work_order} />
@@ -189,15 +194,39 @@ function JobPostAnswer({ answer, headingRef }: { answer: AgentAnswer; headingRef
   );
 }
 
+/** The trace beside the answer: real timing and tokens when a model answered. */
+function DecidedTrace({ trace }: { trace: Props["trace"] }) {
+  if (!("provider" in trace)) {
+    return <RunTrace title="How this page decided" headingId="trace-h" steps={trace.steps} />;
+  }
+  const took = trace.steps.find((s) => s.label === "Took")?.detail;
+  const steps = trace.steps.filter((s) => s.label !== "Took");
+  const time = `${(trace.ms / 1000).toFixed(1)} s`;
+  if (trace.demo) {
+    return <RunTrace title="How this page decided" headingId="trace-h" steps={steps} note={took} />;
+  }
+  return (
+    <RunTrace
+      title="How this page decided"
+      headingId="trace-h"
+      time={time}
+      steps={steps}
+      meta={{ model: trace.model, tokens: trace.tokens, time }}
+      note={trace.fallbackFrom.length ? took : undefined}
+    />
+  );
+}
+
 export function AnswerView({ answer, fallback, trace, problem, workOrderNumber, headingRef, animate = true }: Props) {
   const [showForm, setShowForm] = useState(fallback);
   const shortProblem = problem.length > 280 ? `${problem.slice(0, 277).trimEnd()}...` : problem;
+  const booking = bookingHref(workOrderNumber, problem);
 
   let main: React.ReactNode;
   if (answer.kind === "off_topic") {
     main = (
       <section className="answer-block" aria-labelledby="note-h">
-        <h2 id="note-h" className="h2" ref={headingRef} tabIndex={-1}>
+        <h2 id="note-h" className="answer-h" ref={headingRef} tabIndex={-1}>
           Let&apos;s try a real one
         </h2>
         <p className="fallback-note">{answer.note || "Tell me about something your team still does by hand."}</p>
@@ -206,7 +235,7 @@ export function AnswerView({ answer, fallback, trace, problem, workOrderNumber, 
   } else if (fallback) {
     main = (
       <section className="answer-block" aria-labelledby="note-h">
-        <h2 id="note-h" className="h2" ref={headingRef} tabIndex={-1}>
+        <h2 id="note-h" className="answer-h" ref={headingRef} tabIndex={-1}>
           I&apos;d rather answer this one myself
         </h2>
         <p className="fallback-note">
@@ -237,11 +266,7 @@ export function AnswerView({ answer, fallback, trace, problem, workOrderNumber, 
           </div>
           <p className="copy-text">{shortProblem}</p>
           <div className="copy-actions">
-            <a
-              className="btn btn-primary btn-block"
-              href={bookingHref(workOrderNumber, problem)}
-              {...externalProps(bookingHref(workOrderNumber, problem))}
-            >
+            <a className="btn btn-primary btn-block" href={booking} {...externalProps(booking)}>
               Book 20 minutes
             </a>
             {showForm ? (
@@ -263,17 +288,7 @@ export function AnswerView({ answer, fallback, trace, problem, workOrderNumber, 
           </div>
         </aside>
 
-        <details className="trace" open>
-          <summary className="trace-summary">How this page decided</summary>
-          <dl className="trace-list">
-            {trace.steps.map((step) => (
-              <div key={step.label} style={{ display: "contents" }}>
-                <dt className="trace-term">{step.label}</dt>
-                <dd className="trace-detail">{step.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
+        <DecidedTrace trace={trace} />
       </div>
     </div>
   );

@@ -47,12 +47,12 @@ export default function EvalsPage() {
     <div className="wrap">
       <Masthead />
       <main>
-        <section className="intake intake-answered" aria-labelledby="evals-h">
-          <div className="wo-head">
+        <section className="answered" aria-labelledby="evals-h">
+          <div className="answered-head">
             <span>Test log</span>
-            <span className="status">Public</span>
+            <span className="pill">Public</span>
           </div>
-          <h1 id="evals-h" className="question question-small">
+          <h1 id="evals-h" className="page-title">
             How this site&apos;s agent is tested
           </h1>
           <p className="for-intro">
@@ -63,7 +63,7 @@ export default function EvalsPage() {
 
         {!results ? (
           <section className="section">
-            <p className="contact-text">No test run has been published yet.</p>
+            <p className="plain-text">No test run has been published yet.</p>
           </section>
         ) : (
           <>
