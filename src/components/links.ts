@@ -33,9 +33,7 @@ export function emailWorkOrderHref(workOrderNumber: string, problem: string): st
   return `mailto:${profile.email}?subject=${encodeURIComponent(`Work order ${workOrderNumber}`)}&body=${encodeURIComponent(body)}`;
 }
 
-/** Opens a closed work order further down the page before the browser jumps to it. */
-export function openWorkOrder(id: string) {
-  const el = document.getElementById(`wo-${id}`);
-  const details = el instanceof HTMLDetailsElement ? el : el?.querySelector("details");
-  if (details) details.open = true;
+/** Opens a case study in its panel. The address keeps the hash, so a case study can be linked to. */
+export function caseHref(id: string): string {
+  return `#case-${id}`;
 }

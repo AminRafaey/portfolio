@@ -55,6 +55,24 @@ export const workOrders: WorkOrder[] = [
       note: "LLM evals score the output.",
       facts: ["aladdin-first-pass-model", "aladdin-pipelines", "aladdin-rejection-rules", "aladdin-reliability", "aladdin-evals"],
     },
+    card: {
+      before: "200 prospects, many ignored",
+      after: "Agents research and qualify",
+      result: "Every rejection has a reason",
+      facts: ["aladdin-problem", "aladdin-pipelines", "aladdin-rejection-rules"],
+    },
+    redraw: {
+      before: ["around 200 prospects at a time", "sales ignored many of them"],
+      after: [
+        "A small model takes the first pass",
+        "Agents research and qualify",
+        "Rejected? The reason is recorded",
+        "Schema checks and human review",
+        "Sent to sales",
+      ],
+      facts: ["aladdin-problem", "aladdin-first-pass-model", "aladdin-pipelines", "aladdin-rejection-rules", "aladdin-reliability"],
+    },
+    stack: ["AI agents", "A small model I trained", "LLM evals", "Docker sandboxes"],
     // TODO(Amin): result, e.g. { text: "Sales now gets N prospects a day and works most of them. Cost per lead fell from $X to $Y.", facts: [...] }
     // TODO(Amin): signedOff: { quote: "...", name: "...", role: "Sales, TKTURNERS" }
   },
@@ -87,6 +105,18 @@ export const workOrders: WorkOrder[] = [
     },
     link: { label: "Voxento", url: "https://linkly.link/2m6N5" },
     visual: "voice",
+    card: {
+      before: "staff digging for answers",
+      after: "A voice AI answers out loud",
+      result: "First US school district contract",
+      facts: ["voxento-voice-guide", "voxento-district"],
+    },
+    redraw: {
+      before: ["looking up observation forms", "searching templates", "asking how a workflow works"],
+      after: ["A question, out loud", "Voice AI answers in real time", "Fallbacks and retries if the model fails"],
+      facts: ["voxento-voice-guide"],
+    },
+    stack: ["Real-time voice AI", "Stripe Connect"],
   },
   {
     id: "meetovo",
@@ -117,6 +147,18 @@ export const workOrders: WorkOrder[] = [
     },
     link: { label: "Meetovo", url: "https://linkly.link/2m6MR" },
     visual: "pages",
+    card: {
+      before: "every funnel built by hand",
+      after: "AI builds it from a prompt",
+      result: "Used by 5,000+ companies",
+      facts: ["meetovo-ai-funnels", "meetovo-founding"],
+    },
+    redraw: {
+      before: ["every recruiting funnel, by hand", "every page, by hand"],
+      after: ["A prompt", "AI builds funnel and pages", "LLM evals score it", "Tweaked in the editor"],
+      facts: ["meetovo-ai-funnels", "meetovo-editor"],
+    },
+    stack: ["NestJS", "GraphQL", "PostgreSQL", "Redis", "Craft.js", "Kubernetes on AWS"],
   },
   {
     id: "almohanad",

@@ -9,17 +9,39 @@ test("the demo answer passes grounding untouched", () => {
   const g = ground(demoAnswer);
   assert.equal(g.removed, 0);
   assert.equal(g.fallback, false);
-  assert.equal(g.answer.steps.length, 3);
+  assert.equal(g.answer.steps.length, 5);
+  assert.equal(g.answer.manual_steps.length, 4);
   assert.equal(g.answer.closest_work_order, "aladdin");
+});
+
+test("each workflow step keeps a short label, and only one step is a person deciding", () => {
+  const g = ground({
+    ...demoAnswer,
+    steps: [
+      { label: "", text: "An agent reads every refund email and finds the order it belongs to.", human: false, fact_ids: ["aladdin-pipelines"] },
+      { label: "Checks it against the policy.", text: "Policy checks first.", human: true, fact_ids: ["aladdin-reliability"] },
+      { label: "A second person step", text: "Another review.", human: true, fact_ids: ["aladdin-reliability"] },
+    ],
+  });
+  assert.equal(g.answer.steps[0].label, "An agent reads every refund email...");
+  assert.equal(g.answer.steps[1].label, "Checks it against the policy");
+  assert.deepEqual(g.answer.steps.map((s) => s.human), [false, true, false]);
+});
+
+test("manual steps are cleaned, and job posts carry none", () => {
+  const g = ground({ ...demoAnswer, manual_steps: ["open each PDF.", "open each PDF", "  ", "see https://x.com now"] });
+  assert.deepEqual(g.answer.manual_steps, ["open each PDF", "see now"]);
+  const job = ground({ ...demoAnswer, kind: "job_post", matches: [], manual_steps: ["x"] });
+  assert.deepEqual(job.answer.manual_steps, []);
 });
 
 test("lines that cite unknown facts are removed", () => {
   const g = ground({
     ...demoAnswer,
     steps: [
-      { text: "A backed step.", fact_ids: ["aladdin-evals"] },
-      { text: "Twenty years at Google.", fact_ids: ["google-years"] },
-      { text: "A step with no proof.", fact_ids: [] },
+      { label: "Backed", text: "A backed step.", human: false, fact_ids: ["aladdin-evals"] },
+      { label: "Google", text: "Twenty years at Google.", human: false, fact_ids: ["google-years"] },
+      { label: "No proof", text: "A step with no proof.", human: false, fact_ids: [] },
     ],
   });
   assert.equal(g.removed, 2);
@@ -28,7 +50,7 @@ test("lines that cite unknown facts are removed", () => {
 });
 
 test("a mix of known and unknown ids in one line removes the line", () => {
-  const g = ground({ ...demoAnswer, steps: [{ text: "Mixed.", fact_ids: ["aladdin-evals", "made-up"] }] });
+  const g = ground({ ...demoAnswer, steps: [{ label: "Mixed", text: "Mixed.", human: false, fact_ids: ["aladdin-evals", "made-up"] }] });
   assert.equal(g.answer.steps.length, 0);
 });
 

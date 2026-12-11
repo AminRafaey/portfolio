@@ -2,41 +2,60 @@ import type { AgentAnswer } from "@/lib/types";
 
 /**
  * Used when no AI key is set, or when the free quota runs out.
- * It answers the example in the empty box, so the flow works in a preview.
+ * It answers the example in the empty field, so the flow works in a preview.
  */
 export const demoAnswer: AgentAnswer = {
   kind: "problem",
-  restated: "Your team copies lead details from emails into your CRM by hand every morning.",
+  restated: "Your team types supplier invoices into QuickBooks by hand every week.",
+  manual_steps: ["open each PDF invoice", "type supplier and amounts", "check it against the order", "file the PDF"],
   steps: [
     {
-      text: "Pull 50 real emails from last month and write down the correct CRM entry for each. That becomes the test every change has to pass.",
-      fact_ids: ["meetovo-ai-funnels", "aladdin-evals"],
+      label: "Invoice arrives",
+      text: "Each new invoice starts the flow on its own, so nobody opens PDFs one by one.",
+      human: false,
+      fact_ids: ["integrations"],
     },
     {
-      text: "Build an agent that reads each email, fills in the fields and says how sure it is. When it isn't sure, a person checks it first.",
+      label: "Agent reads the fields",
+      text: "Every supplier lays out invoices differently, so an AI agent pulls the supplier, amounts and order number, and its output is checked against a schema.",
+      human: false,
       fact_ids: ["aladdin-reliability", "aladdin-pipelines"],
     },
     {
-      text: "Run it next to your team for two weeks and compare it with the test. Then switch it on for the emails it gets right.",
-      fact_ids: ["staged-rollouts"],
+      label: "Totals checked against the order",
+      text: "A misread total costs real money, so every invoice is compared with its order before anything is drafted.",
+      human: false,
+      fact_ids: ["aladdin-reliability"],
+    },
+    {
+      label: "Mismatch? You decide",
+      text: "Unclear invoices come to a person with the agent's reasoning, the same human review step Aladdin has before anything goes out.",
+      human: true,
+      fact_ids: ["aladdin-reliability"],
+    },
+    {
+      label: "Draft bill in QuickBooks",
+      text: "Clear invoices become draft bills, so your accountant reviews instead of typing.",
+      human: false,
+      fact_ids: ["integrations"],
     },
   ],
   ruled_out: [
     {
-      approach: "Fully automatic on day one",
-      reason: "One wrong entry in your CRM costs more than the minutes it saves.",
-      fact_ids: ["aladdin-reliability"],
+      approach: "Posting bills on its own",
+      reason: "Not until the checks have proven themselves on your real invoices.",
+      fact_ids: ["aladdin-reliability", "staged-rollouts"],
     },
     {
-      approach: "The biggest model on every email",
-      reason: "Most emails are simple. A small model can sort them first, like the one I trained for Aladdin.",
+      approach: "The biggest model on every invoice",
+      reason: "Most invoices are routine. A small model can take the first pass, like the one I trained for Aladdin.",
       fact_ids: ["aladdin-first-pass-model"],
     },
   ],
   closest_work_order: "aladdin",
   set_aside: [
+    { work_order: "almohanad", reason: "It's ERP work, but nothing in it reads documents with AI." },
     { work_order: "voxento", reason: "Your problem has no voice part." },
-    { work_order: "sneaqs", reason: "It's about stock, not leads." },
   ],
   matches: [],
   gaps: [],
@@ -46,12 +65,13 @@ export const demoAnswer: AgentAnswer = {
 /** True when the visitor's text is the example, or close to it. */
 export function matchesDemo(text: string): boolean {
   const t = text.toLowerCase();
-  return t.includes("email") && t.includes("crm");
+  return t.includes("invoice") && (t.includes("quickbooks") || t.includes("by hand") || t.includes("type"));
 }
 
 export const demoUnavailable: AgentAnswer = {
   kind: "problem",
   restated: "",
+  manual_steps: [],
   steps: [],
   ruled_out: [],
   closest_work_order: "none",

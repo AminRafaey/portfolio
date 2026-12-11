@@ -75,8 +75,11 @@ export function answerText(answer: AgentAnswer, fallback: boolean): string {
       }
     }
   } else {
-    lines.push("Where I'd start");
-    answer.steps.forEach((s, i) => lines.push(`${i + 1}. ${s.text} (${labels(s.fact_ids)})`));
+    if (answer.manual_steps.length) lines.push(`By hand today: ${answer.manual_steps.join(", ")}`, "");
+    lines.push("The workflow");
+    answer.steps.forEach((s, i) =>
+      lines.push(`${i + 1}. ${s.label}${s.human ? " (a person decides)" : ""}: ${s.text} (${labels(s.fact_ids)})`),
+    );
     if (answer.ruled_out.length) {
       lines.push("", "What I'd rule out first");
       for (const r of answer.ruled_out) lines.push(`- ${r.approach}: ${r.reason}`);

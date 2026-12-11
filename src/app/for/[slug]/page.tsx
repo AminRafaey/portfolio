@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { AnswerView } from "@/components/AnswerView";
 import { AwayFromWork } from "@/components/AwayFromWork";
-import { ClosedWorkOrders } from "@/components/ClosedWorkOrders";
+import { DecidedTrace } from "@/components/DecidedTrace";
+import { JobPostView } from "@/components/JobPostView";
 import { Masthead } from "@/components/Masthead";
-import { Contact, Footer, HowIWork, OpenWorkOrders } from "@/components/Sections";
+import { Redraw } from "@/components/Redraw";
+import { Contact, Footer, HowIWork } from "@/components/Sections";
+import { Work } from "@/components/Work";
 import { companies } from "@/content/companies";
 import { factName, shortName } from "@/lib/trace";
 import { unique } from "@/lib/text";
@@ -85,16 +87,19 @@ export default async function CompanyPage({ params }: Params) {
             </div>
           )}
         </section>
-        <AnswerView
-          answer={page.answer}
-          fallback={false}
-          trace={trace}
-          problem={`${page.role} at ${page.company}`}
-          workOrderNumber={numberFor(slug)}
-          animate={false}
-        />
-        <ClosedWorkOrders />
-        <OpenWorkOrders />
+        {page.example && (
+          <section className="for-example" aria-label={`A task from ${page.company}, redrawn as an AI workflow`}>
+            <Redraw drawing={page.example} animate label={`A task from ${page.company}, redrawn as an AI workflow`} />
+          </section>
+        )}
+        <section className="for-answer" aria-label="How I fit the role">
+          <JobPostView answer={page.answer} />
+          <details className="for-trace">
+            <summary className="text-link">How this page was put together</summary>
+            <DecidedTrace trace={trace} />
+          </details>
+        </section>
+        <Work />
         <HowIWork />
         <AwayFromWork />
         <Contact />

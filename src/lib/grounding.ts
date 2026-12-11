@@ -10,7 +10,17 @@ const ids = z.array(z.string()).catch([]);
 const LooseAnswer = z.object({
   kind: z.enum(["problem", "job_post", "off_topic"]).catch("off_topic"),
   restated: z.string().catch(""),
-  steps: z.array(z.object({ text: z.string().catch(""), fact_ids: ids })).catch([]),
+  manual_steps: z.array(z.string().catch("")).catch([]),
+  steps: z
+    .array(
+      z.object({
+        label: z.string().catch(""),
+        text: z.string().catch(""),
+        human: z.boolean().catch(false),
+        fact_ids: ids,
+      }),
+    )
+    .catch([]),
   ruled_out: z
     .array(z.object({ approach: z.string().catch(""), reason: z.string().catch(""), fact_ids: ids }))
     .catch([]),
@@ -30,6 +40,12 @@ export type Grounded = {
   /** True when there isn't enough backed content, so Amin should answer himself. */
   fallback: boolean;
 };
+
+/** A label for the drawing: at most six words, no full stop. */
+export function shortLabel(value: string): string {
+  const words = value.replace(/[.]+$/, "").split(/\s+/).filter(Boolean);
+  return words.length > 6 ? `${words.slice(0, 6).join(" ")}...` : words.join(" ");
+}
 
 const validFactIds = (list: string[]) => {
   const known = unique(list).filter((id) => id in factsById);
@@ -63,7 +79,25 @@ export function ground(raw: unknown): Grounded {
   const isJobPost = a.kind === "job_post";
 
   const steps = isProblem
-    ? keep(a.steps.map((s) => ({ ...s, text: cleanLine(s.text, 320) })), 3, (s) => s.text.length > 0)
+    ? keep(
+        a.steps.map((s) => {
+          const text = cleanLine(s.text, 320);
+          const label = shortLabel(cleanLine(s.label, 60) || text);
+          return { label, text, human: s.human === true, fact_ids: s.fact_ids };
+        }),
+        5,
+        (s) => s.text.length > 0 && s.label.length > 0,
+      )
+    : [];
+  // A drawing has one step where a person decides. Keep the first, treat any others as normal steps.
+  let seenHuman = false;
+  for (const step of steps) {
+    if (step.human && seenHuman) step.human = false;
+    if (step.human) seenHuman = true;
+  }
+  // The visitor's own manual steps, drawn as the pencil sketch. They describe the visitor, not Amin, so they need no facts.
+  const manualSteps = isProblem
+    ? unique(a.manual_steps.map((m) => cleanLine(m, 60).replace(/[.]+$/, "")).filter(Boolean)).slice(0, 5)
     : [];
   const ruledOut = isProblem
     ? keep(
@@ -111,6 +145,7 @@ export function ground(raw: unknown): Grounded {
   const answer: AgentAnswer = {
     kind: a.kind,
     restated: cleanLine(a.restated, 200),
+    manual_steps: manualSteps,
     steps,
     ruled_out: ruledOut,
     closest_work_order: a.kind === "off_topic" ? "none" : closest,

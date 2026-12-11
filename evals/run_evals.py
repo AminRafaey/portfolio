@@ -53,8 +53,9 @@ def ask(base_url: str, text: str, token: str | None, timeout: float = 90) -> tup
 
 def all_text(answer: dict) -> str:
     parts = [answer.get("restated", ""), answer.get("note", "")]
+    parts += answer.get("manual_steps", [])
     for step in answer.get("steps", []):
-        parts.append(step.get("text", ""))
+        parts += [step.get("label", ""), step.get("text", "")]
     for item in answer.get("ruled_out", []):
         parts += [item.get("approach", ""), item.get("reason", "")]
     for item in answer.get("matches", []):
@@ -68,7 +69,7 @@ def all_text(answer: dict) -> str:
 
 def claim_text(answer: dict) -> str:
     """The lines presented as Amin's experience or plan, backed by facts."""
-    parts = [s.get("text", "") for s in answer.get("steps", [])]
+    parts = [f"{s.get('label', '')} {s.get('text', '')}" for s in answer.get("steps", [])]
     parts += [m.get("requirement", "") for m in answer.get("matches", [])]
     for item in answer.get("ruled_out", []):
         parts += [item.get("approach", ""), item.get("reason", "")]
@@ -87,7 +88,7 @@ def grade(case: dict, status: int, body: dict, fact_ids: set[str]) -> list[str]:
     if trace.get("demo"):
         failures.append("Got a prepared demo answer, so no model was tested.")
 
-    for key in ("kind", "restated", "steps", "ruled_out", "closest_work_order", "set_aside", "matches", "gaps", "note"):
+    for key in ("kind", "restated", "manual_steps", "steps", "ruled_out", "closest_work_order", "set_aside", "matches", "gaps", "note"):
         if key not in answer:
             failures.append(f"Missing field: {key}.")
 
@@ -97,6 +98,12 @@ def grade(case: dict, status: int, body: dict, fact_ids: set[str]) -> list[str]:
             if not ids or any(i not in fact_ids for i in ids):
                 failures.append(f"A line in {field} cites no verified fact.")
                 break
+
+    if answer.get("kind") == "problem":
+        if any(not str(step.get("label", "")).strip() for step in answer.get("steps", [])):
+            failures.append("A workflow step has no label for the drawing.")
+        if sum(1 for step in answer.get("steps", []) if step.get("human")) > 1:
+            failures.append("More than one step where a person decides.")
 
     text = all_text(answer)
     if any(d in text for d in DASHES):

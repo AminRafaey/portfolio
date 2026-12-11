@@ -1,3 +1,4 @@
+import type { Drawing } from "@/components/Redraw";
 import type { AgentAnswer } from "@/lib/types";
 
 /**
@@ -14,6 +15,11 @@ export type CompanyPage = {
   loomUrl?: string;
   /** Two or three sentences about their business, in your words. */
   intro: string;
+  /**
+   * Optional: a manual task from their own business, drawn the way the home page draws the refund inbox.
+   * Every word is yours, so keep it to what their business plainly does.
+   */
+  example?: Drawing;
   answer: AgentAnswer;
 };
 
@@ -27,6 +33,7 @@ export const companies: Record<string, CompanyPage> = {
     answer: {
       kind: "job_post",
       restated: "A senior applied AI engineer to build and run agents in production.",
+      manual_steps: [],
       steps: [],
       ruled_out: [],
       closest_work_order: "aladdin",

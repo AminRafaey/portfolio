@@ -9,6 +9,16 @@ export const profile = {
   repo: "https://github.com/AminRafaey/portfolio",
   loomIntro: "https://www.loom.com/share/accf366604af47528c0033943abb8016",
   /**
+   * The video under the headline. It plays only when pressed. Until the 90-second video is recorded,
+   * this is the Loom intro. When it's ready, change url, title and label, e.g. label "Watch my 90-second video".
+   * Set to null to hide the button.
+   */
+  video: {
+    url: "https://www.loom.com/share/accf366604af47528c0033943abb8016",
+    title: "A quick intro from me",
+    label: "Watch my intro video",
+  } as { url: string; title: string; label: string } | null,
+  /**
    * Desk hours, kept in US Eastern time so they follow US daylight saving like the Calendly event.
    * Shifts start Monday to Friday. Set to null to hide the desk status in the header.
    */
@@ -40,5 +50,5 @@ export const profile = {
   ],
 };
 
-/** The example in the empty box. The demo answer below matches it. */
-export const exampleProblem = "We copy lead details from emails into our CRM every morning";
+/** The example in the empty field. The prepared demo answer matches it. */
+export const exampleProblem = "We type supplier invoices into QuickBooks every week";

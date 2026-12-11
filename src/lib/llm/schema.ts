@@ -23,7 +23,11 @@ export function answerJsonSchema() {
   return obj({
     kind: { type: "string", enum: ["problem", "job_post", "off_topic"] },
     restated: { type: "string" },
-    steps: { type: "array", items: obj({ text: { type: "string" }, fact_ids: factIdList }) },
+    manual_steps: { type: "array", items: { type: "string" } },
+    steps: {
+      type: "array",
+      items: obj({ label: { type: "string" }, text: { type: "string" }, human: { type: "boolean" }, fact_ids: factIdList }),
+    },
     ruled_out: {
       type: "array",
       items: obj({ approach: { type: "string" }, reason: { type: "string" }, fact_ids: factIdList }),

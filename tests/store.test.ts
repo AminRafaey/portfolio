@@ -28,7 +28,9 @@ function captureFetch() {
 
 test("the answer is stored as readable text", () => {
   const text = answerText(demoAnswer, false);
-  assert.ok(text.startsWith("Where I'd start\n1. "));
+  assert.ok(text.startsWith("By hand today: open each PDF invoice"));
+  assert.match(text, /The workflow\n1\. Invoice arrives: /);
+  assert.match(text, /Mismatch\? You decide \(a person decides\)/);
   assert.match(text, /What I'd rule out first/);
 });
 

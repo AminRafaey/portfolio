@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { AwayFromWork } from "@/components/AwayFromWork";
-import { ClosedWorkOrders } from "@/components/ClosedWorkOrders";
 import { Masthead } from "@/components/Masthead";
-import { Contact, Footer, HowIWork, OpenWorkOrders } from "@/components/Sections";
+import { Contact, Footer, HowIWork } from "@/components/Sections";
+import { Work } from "@/components/Work";
 import { WorkOrderDesk } from "@/components/WorkOrderDesk";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -13,8 +13,7 @@ export default function Home() {
       <Masthead />
       <main>
         <WorkOrderDesk />
-        <ClosedWorkOrders />
-        <OpenWorkOrders />
+        <Work />
         <HowIWork />
         <AwayFromWork />
         <Contact />

@@ -38,6 +38,12 @@ export type WorkOrder = {
   flow?: { title: string; steps: FlowStep[]; note?: string; facts: string[] };
   /** A picture above a featured work order that has no flow. Decoration only. */
   visual?: "voice" | "pages";
+  /** The card under "Work I've shipped": what was done by hand, what does it now, and one result. */
+  card?: { before: string; after: string; result: string; facts: string[] };
+  /** The case study's drawing: the work by hand, then the steps that replaced it. */
+  redraw?: { before: string[]; after: string[]; facts: string[] };
+  /** "Built with" chips in the case study. Each one must be backed by the work order's facts. */
+  stack?: string[];
 };
 
 /** One box in a flow. An array is boxes side by side, like a branch. */
@@ -55,11 +61,19 @@ export type OpenWorkOrder = {
 
 export type AnswerKind = "problem" | "job_post" | "off_topic";
 
+/**
+ * One step of the AI workflow the agent draws for a visitor's problem.
+ * label is the few words in the drawing; text says why the step is there; human marks a step where a person decides.
+ */
+export type WorkflowStep = { label: string; text: string; human: boolean; fact_ids: string[] };
+
 /** What the agent returns, after grounding. */
 export type AgentAnswer = {
   kind: AnswerKind;
   restated: string;
-  steps: { text: string; fact_ids: string[] }[];
+  /** What the visitor's team does by hand today, in their own terms. Drawn as the pencil sketch. Not a claim about Amin. */
+  manual_steps: string[];
+  steps: WorkflowStep[];
   ruled_out: { approach: string; reason: string; fact_ids: string[] }[];
   closest_work_order: string;
   set_aside: { work_order: string; reason: string }[];

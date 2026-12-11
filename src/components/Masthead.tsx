@@ -6,25 +6,24 @@ import avatar2x from "@/assets/amin-avatar-80.jpg";
 import avatar3x from "@/assets/amin-avatar-120.jpg";
 import { profile } from "@/content/profile";
 import { deskState } from "@/lib/desk";
+import { bookingHref, externalProps } from "./links";
 
-const timeFormat = () => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-/** Desk status in the visitor's own time, with the weekday when it isn't today for them. */
+/** "At my desk now", or when I'm back, in the visitor's own time and with the weekday when it isn't today for them. */
 function deskStatus(now: Date): { atDesk: boolean; text: string } | null {
   if (!profile.deskHours) return null;
   const state = deskState(now, profile.deskHours);
   if (!state) return null;
+  if (state.atDesk) return { atDesk: true, text: "At my desk now" };
   const day = new Intl.DateTimeFormat("en-CA");
-  const time = timeFormat().format(state.at);
+  const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(state.at);
   const when =
-    day.format(state.at) === day.format(now)
-      ? time
-      : `${new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(state.at)} ${time}`;
-  return { atDesk: state.atDesk, text: state.atDesk ? `At my desk until ${when}` : `Back at my desk ${when}` };
+    day.format(state.at) === day.format(now) ? time : `${new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(state.at)} ${time}`;
+  return { atDesk: false, text: `Back at my desk ${when}` };
 }
 
 export function Masthead() {
   const [now, setNow] = useState<Date | null>(null);
+  const booking = bookingHref();
 
   useEffect(() => {
     setNow(new Date());
@@ -53,22 +52,16 @@ export function Masthead() {
           <span className="brand-role">{profile.role}</span>
         </span>
       </a>
-      <nav className="masthead-nav no-print" aria-label="Sections">
-        <a href="/#work-orders">Closed work orders</a>
-        <a href="/#open-work-orders">Open work orders</a>
-        <a href="/#how-i-work">How I work</a>
-        <a href="/#contact">Contact</a>
-      </nav>
-      <div className="masthead-status" aria-live="off">
+      <div className="masthead-side">
         {desk && (
           <span className={desk.atDesk ? "desk" : "desk desk-off"}>
             <span className="desk-dot" aria-hidden="true" />
             {desk.text}
           </span>
         )}
-        <span className="your-time">
-          Your time <span className="your-time-value">{now ? timeFormat().format(now) : "--:--"}</span>
-        </span>
+        <a className="btn btn-ink masthead-book no-print" href={booking} {...externalProps(booking)}>
+          Book 20 minutes
+        </a>
       </div>
     </header>
   );
