@@ -37,6 +37,8 @@ The site tries providers in the order set by `AI_PROVIDERS` (default `openai,gem
 1. **OpenAI, the main one.** In the OpenAI platform, create a project just for this site, give it a hard monthly spend limit, and create an API key inside it. Put the key in `OPENAI_API_KEY`. API prompts aren't used for training by default. The default model is `gpt-6.1-terra`; change it with `OPENAI_MODEL`.
 2. **Gemini, the backup (optional).** Create a free key in Google AI Studio and put it in `GEMINI_API_KEY`. On the free tier, Google may use prompts to improve its products, which is one reason the page asks visitors to leave out anything confidential.
 
+Voice input (the mic next to "Redraw it") uses the same OpenAI key with the `gpt-transcribe` speech-to-text model, about half a cent per minute of audio. Recordings are capped at two minutes, rate limited per visitor and for the whole site, and never stored: the text goes back into the field for the visitor to check. `VOICE_INPUT=off` hides the mic.
+
 Keys only go in `.env.local` and your hosting settings, never in the code or a chat. `OPENAI_BASE_URL` also accepts any OpenAI-compatible provider.
 
 ## Put it online with Vercel

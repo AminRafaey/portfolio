@@ -4,6 +4,7 @@ import { Masthead } from "@/components/Masthead";
 import { Contact, Footer, HowIWork } from "@/components/Sections";
 import { Work } from "@/components/Work";
 import { WorkOrderDesk } from "@/components/WorkOrderDesk";
+import { voiceEnabled } from "@/lib/voice";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -12,7 +13,7 @@ export default function Home() {
     <div className="wrap">
       <Masthead />
       <main>
-        <WorkOrderDesk />
+        <WorkOrderDesk voice={voiceEnabled()} />
         <Work />
         <HowIWork />
         <AwayFromWork />

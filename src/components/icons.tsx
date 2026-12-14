@@ -1,5 +1,5 @@
 /** Small stroke icons, drawn inline so they take the text colour. */
-export type IconName = "inbox" | "agent" | "check-shield" | "person" | "store" | "done" | "step" | "no" | "close" | "play" | "check";
+export type IconName = "inbox" | "agent" | "check-shield" | "person" | "store" | "done" | "step" | "no" | "close" | "play" | "check" | "mic";
 
 const paths: Record<IconName, React.ReactNode> = {
   inbox: (
@@ -49,6 +49,12 @@ const paths: Record<IconName, React.ReactNode> = {
   close: <path d="M6 6l12 12M18 6L6 18" />,
   play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  mic: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 18, className }: { name: IconName; size?: number; className?: string }) {

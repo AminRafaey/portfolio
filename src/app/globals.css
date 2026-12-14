@@ -158,6 +158,37 @@ button, input, textarea { font: inherit; color: inherit; }
 .try-note { margin: 10px 0 0; max-width: 46ch; font-size: 14px; line-height: 1.5; color: var(--faint); }
 .error-note { margin: 12px 0 0; color: var(--ruled); font-size: 15px; }
 
+/* Speak instead of typing */
+.try-actions { display: flex; align-items: flex-end; gap: 4px; flex: none; }
+.mic-button {
+  display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 11px;
+  background: transparent; color: var(--text-2); cursor: pointer; transition: background-color 0.15s, color 0.15s;
+}
+.mic-button:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.mic-button:disabled { opacity: 0.45; cursor: default; }
+.try-field-voice { flex-direction: column; align-items: stretch; gap: 4px; }
+.try-field-voice .try-input:placeholder-shown { display: none; }
+.try-field-voice .try-input { flex: none; color: var(--text-2); }
+.voice { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-left: 12px; }
+.voice-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: voice-pulse 1.1s ease-in-out infinite; }
+.voice-busy .voice-dot {
+  width: 14px; height: 14px; background: transparent; border: 2px solid var(--accent-ring); border-top-color: var(--accent);
+  animation: voice-spin 0.8s linear infinite;
+}
+.voice-status { flex: none; font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+.voice-wave { flex: 1; min-width: 40px; height: 32px; color: var(--accent); }
+.voice-busy .voice-wave { opacity: 0.3; }
+.voice-time { flex: none; min-width: 34px; text-align: right; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.voice-cancel {
+  display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 11px;
+  background: transparent; color: var(--text-2); cursor: pointer;
+}
+.voice-cancel:hover { background: var(--sunk); color: var(--ink); }
+.voice-cancel:disabled { opacity: 0.4; cursor: default; }
+.voice-done { flex: none; min-height: 48px; padding: 0 18px; border-radius: 11px; }
+@keyframes voice-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
+@keyframes voice-spin { to { transform: rotate(360deg); } }
+
 /* After an answer */
 .hero-answered .hero-intro { align-self: start; }
 .answer-meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); }
@@ -519,6 +550,13 @@ a.proof-chip:hover { background: #e1e7ff; color: var(--ink); }
   .try-field { flex-direction: column; align-items: stretch; padding: 6px; }
   .try-input { min-height: 76px; }
   .try-button { min-height: 52px; font-size: 17px; }
+  .try-input { flex: none; }
+  .try-actions { align-items: stretch; }
+  .try-actions .try-button { flex: 1; }
+  .mic-button { width: 52px; height: 52px; }
+  .voice { gap: 8px; padding-left: 8px; }
+  .voice-status { display: none; }
+  .voice-done { min-height: 52px; padding: 0 16px; }
   .rd-node { width: 230px; }
   .h2 { font-size: 28px; }
   .drawer-inner { padding: 24px 22px 32px; }
@@ -534,7 +572,8 @@ a.proof-chip:hover { background: #e1e7ff; color: var(--ink); }
   html { scroll-behavior: auto; }
   .rd-animate .rd-strike, .rd-animate .rd-draw, .rd-animate .rd-fade, .rd-animate .rd-ai-title, .rd-animate .rd-node,
   .rd-animate .rd-wire, .rd-animate .rd-dash, .rd-animate .rd-ruled, .rd-animate .rd-chip, .rd-skeleton,
-  .drawer[open], .video-dialog[open], .run-enter .run-step, .run-dot-active::after { animation: none; }
+  .drawer[open], .video-dialog[open], .run-enter .run-step, .run-dot-active::after, .voice-dot { animation: none; }
+  .voice-busy .voice-dot { border-color: var(--accent); }
 }
 
 @media print {

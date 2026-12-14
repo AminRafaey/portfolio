@@ -9,6 +9,7 @@ import { JobPostView } from "./JobPostView";
 import { bookingHref, externalProps } from "./links";
 import { Redraw, type Drawing } from "./Redraw";
 import { VideoButton } from "./VideoButton";
+import { MicButton, useVoiceInput, VoiceBar } from "./VoiceInput";
 import { VideoReplyForm } from "./VideoReplyForm";
 
 type Answered = Extract<WorkOrderResult, { ok: true }>;
@@ -28,7 +29,7 @@ export function drawingFor(answer: AgentAnswer, text: string): Drawing {
 }
 
 /** The hero: the headline, the example drawing and the field to try it. After an answer, the visitor's own drawing. */
-export function WorkOrderDesk({ example = heroExample }: { example?: Drawing }) {
+export function WorkOrderDesk({ example = heroExample, voice: voiceOn = false }: { example?: Drawing; voice?: boolean }) {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -37,6 +38,14 @@ export function WorkOrderDesk({ example = heroExample }: { example?: Drawing }) 
   const [submitted, setSubmitted] = useState("");
   const [number, setNumber] = useState("----");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [focusTick, setFocusTick] = useState(0);
+  const voice = useVoiceInput({
+    onText: (said) => {
+      setText((typed) => (typed.trim() ? `${typed.trim()} ${said}` : said).slice(0, 6000));
+      setFocusTick((n) => n + 1);
+    },
+    onError: setError,
+  });
 
   useEffect(() => {
     let value: string | null = null;
@@ -65,11 +74,20 @@ export function WorkOrderDesk({ example = heroExample }: { example?: Drawing }) 
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
-  }, [text, result]);
+  }, [text, result, voice.active]);
+
+  // After speaking, the words are in the field: put the cursor at the end so they can be checked and sent.
+  useEffect(() => {
+    if (!focusTick) return;
+    const el = inputRef.current;
+    if (!el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [focusTick]);
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
-    if (loading) return;
+    if (loading || voice.active) return;
     const value = text.trim() || exampleProblem;
     if (!text.trim()) setText(exampleProblem);
     setSubmitted(value);
@@ -137,7 +155,7 @@ export function WorkOrderDesk({ example = heroExample }: { example?: Drawing }) 
           <label className="try-label" htmlFor="task">
             Try it: what does your team still do by hand?
           </label>
-          <div className="try-field">
+          <div className={`try-field${voice.active ? " try-field-voice" : ""}`}>
             <textarea
               ref={inputRef}
               id="task"
@@ -147,14 +165,24 @@ export function WorkOrderDesk({ example = heroExample }: { example?: Drawing }) 
               placeholder={exampleProblem}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={onKeyDown}
-              readOnly={loading}
+              readOnly={loading || voice.active}
               maxLength={6000}
               aria-describedby="task-note"
             />
-            <button className="btn btn-primary try-button" type="submit" disabled={loading} aria-busy={loading}>
-              {loading ? "Drawing it" : "Redraw it"}
-            </button>
+            {voice.active ? (
+              <VoiceBar voice={voice} />
+            ) : (
+              <div className="try-actions">
+                {voiceOn && <MicButton voice={voice} disabled={loading} />}
+                <button className="btn btn-primary try-button" type="submit" disabled={loading} aria-busy={loading}>
+                  {loading ? "Drawing it" : "Redraw it"}
+                </button>
+              </div>
+            )}
           </div>
+          <span className="visually-hidden" aria-live="polite">
+            {voice.announcement}
+          </span>
           <p className="try-note" id="task-note">
             Hiring? Paste your job post instead. I keep a copy, so leave out anything confidential.
           </p>
