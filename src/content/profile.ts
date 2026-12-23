@@ -16,7 +16,7 @@ export const profile = {
   video: {
     url: "https://www.loom.com/share/5e17b46f19ed4c53b94421f996131561",
     title: "A quick intro from me",
-    label: "Watch my intro video",
+    label: "Watch my 2-minute intro",
   } as { url: string; title: string; label: string } | null,
   /**
    * Desk hours, kept in US Eastern time so they follow US daylight saving like the Calendly event.
