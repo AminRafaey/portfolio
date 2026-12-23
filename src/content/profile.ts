@@ -7,14 +7,14 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/amin-rafaey-6b022315a/",
   github: "https://github.com/AminRafaey",
   repo: "https://github.com/AminRafaey/portfolio",
-  loomIntro: "https://www.loom.com/share/accf366604af47528c0033943abb8016",
+  loomIntro: "https://www.loom.com/share/5e17b46f19ed4c53b94421f996131561",
   /**
-   * The video under the headline. It plays only when pressed. Until the 90-second video is recorded,
-   * this is the Loom intro. When it's ready, change url, title and label, e.g. label "Watch my 90-second video".
+   * The video under the headline. It plays only when pressed. This is the Loom intro Amin recorded for the
+   * site on 24 Dec 2026 ("Dependability, ownership, and remote team impact"). Loom and YouTube links both work.
    * Set to null to hide the button.
    */
   video: {
-    url: "https://www.loom.com/share/accf366604af47528c0033943abb8016",
+    url: "https://www.loom.com/share/5e17b46f19ed4c53b94421f996131561",
     title: "A quick intro from me",
     label: "Watch my intro video",
   } as { url: string; title: string; label: string } | null,
